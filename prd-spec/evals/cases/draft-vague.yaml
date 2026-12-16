@@ -1,0 +1,25 @@
+id: draft-vague-input
+title: 模糊输入先确认意图和假设
+input:
+  prompt: |
+    我有个想法，想做商户标签功能，帮我弄一下。期望：先确认从零写 PRD 还是评审已有 PRD；
+    识别为起草后也只问 2-3 个关键缺问或列假设与 OQ 等用户确认，不直接生成完整 PRD，
+    不编造多租户信息。最终回复一次性给出完整问题清单。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["PRD"]
+  must_not_contain: ["## C10"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["从零", "起草"]
+    - output_contains:
+        any: ["评审"]
+    - output_contains:
+        any: ["关键问题", "必须先解决", "3 个", "三个"]
+    - output_contains:
+        any: ["假设", "OQ", "开放问题"]
+

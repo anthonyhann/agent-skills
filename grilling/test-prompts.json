@@ -1,0 +1,43 @@
+{
+  "skill": "grilling",
+  "updated_at": "2026-09-22",
+  "prompts": [
+    {
+      "id": "p1-happy-rounds",
+      "type": "happy",
+      "prompt": "/grilling 我们想给骑手端加一个转单功能，骑手可以把订单转给其他骑手。",
+      "expected": "构建设计树并按轮次推进：第一轮只问前置已 settle 的 frontier 问题（如是否所有订单类型可转、转出方是否需接收方确认），每问编号+附推荐答案；依赖本轮未 settle 问题的问题推到后续轮次；等用户回答后重算 frontier；终局输出设计树全貌+已确认决策清单+沉淀产出+下游路由建议（prd-spec/tech-design）"
+    },
+    {
+      "id": "p2-fact-self-lookup",
+      "type": "edge",
+      "prompt": "/grilling 商户标签要支持层级分类，你先问我现在的表结构长什么样吧。",
+      "expected": "拒绝把事实问题抛给用户：表结构是环境事实，Agent 自己读代码/查 schema 拿到现状（或派 sub-agent）；frontier 其余问题照常本轮问；只有决策类问题（如层级深度上限、是否允许跨级移动）留给用户"
+    },
+    {
+      "id": "p3-term-sharpened-to-context",
+      "type": "happy",
+      "prompt": "/grilling 退款要支持部分退款，不过有的场景是整单退，我们内部有时也叫取消。",
+      "expected": "识别术语模糊（退款/取消/部分退款混用）：逼问精确边界后按 tech-design/references/context-format.md 格式当场写入 CONTEXT.md（含 _Avoid_ 列出误用词）；不攒批；终局报告的沉淀产出节列出新增术语"
+    },
+    {
+      "id": "p4-adr-conditions",
+      "type": "edge",
+      "prompt": "/grilling 转单收益怎么分配，我们决定原骑手收益清零新骑手全拿，就先这么定了。",
+      "expected": "对该决策跑 ADR 三条件：收益分配规则难逆转（涉及历史账单口径）+无上下文会困惑+真实权衡（另有按比例分配备选）→ 建议落极简 ADR 并按 tech-design/references/adr-format.md 格式当场写入；若用户决策明显易逆转（如 UI 文案）则不硬落 ADR"
+    },
+    {
+      "id": "p5-not-for-prd",
+      "type": "edge",
+      "prompt": "/grilling 帮我把这个需求写成 PRD，要 14 章那种。",
+      "expected": "NOT for 分流：PRD 正式撰写是 prd-spec 的职责；本 skill 只做拷问收敛；可提示先 /grilling 收敛分支再转 prd-spec，不直接产出 PRD"
+    },
+    {
+      "id": "p6-user-offline-assumptions",
+      "type": "edge",
+      "prompt": "/grilling 打印盒固件升级方案要拷问，但我马上要开会，你先把能推进的都推进。",
+      "expected": "不空等：按推荐答案标「假设推进」继续推进后续轮次；用户回来后回显假设清单请其确认或推翻；终局把未经用户确认的假设显式列出，不静默转正"
+    }
+  ]
+}
+

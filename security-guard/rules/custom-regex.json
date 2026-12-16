@@ -1,0 +1,31 @@
+[
+  {
+    "$doc": "自定义正则规则示例。用户可在此文件中添加业务特定的检测正则。",
+    "pattern": "(?:password|密码)\\s*[:=是]\\s*['\"]?\\S{6,}",
+    "category": "credentials",
+    "level": "warning",
+    "description": "检测明文密码赋值",
+    "side": "both"
+  },
+  {
+    "pattern": "(?:sk-|pk_live_|pk_test_|rk_live_|rk_test_)[A-Za-z0-9]{20,}",
+    "category": "api_key",
+    "level": "critical",
+    "description": "检测常见 API Key 格式（OpenAI sk-、Stripe pk_live_ 等）",
+    "side": "both"
+  },
+  {
+    "pattern": "-----BEGIN (?:RSA |EC |DSA )?PRIVATE KEY-----",
+    "category": "private_key",
+    "level": "critical",
+    "description": "检测 PEM 格式私钥",
+    "side": "both"
+  },
+  {
+    "pattern": "ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}",
+    "category": "github_token",
+    "level": "critical",
+    "description": "检测 GitHub Personal Access Token",
+    "side": "both"
+  }
+]

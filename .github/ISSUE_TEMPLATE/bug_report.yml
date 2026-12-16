@@ -1,0 +1,54 @@
+name: Bug 反馈
+description: 检查脚本报错、检测结果不对、PRD 模板或卡片显示异常
+labels: [bug]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: 涉及哪个 skill
+      placeholder: grilling / prd-spec / skill-evals / security-guard
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      placeholder: "「用户旅程」被误判成了 AI 味口癖"
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 预期应该怎样
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 怎么复现
+      description: 贴上运行的命令和输入的内容。请使用虚构数据，不要贴内部信息。
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: macOS 15 / Python 3.12
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 完整输出
+      description: 如果有报错信息，把终端里的内容贴上来。
+      render: shell
+  - type: checkboxes
+    id: check
+    attributes:
+      label: 确认
+      options:
+        - label: 我搜索过现有 issue
+          required: true
+        - label: 内容里没有内部系统的名称、地址、真实账号或客户信息
+          required: true

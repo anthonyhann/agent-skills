@@ -1,0 +1,30 @@
+id: fact-self-lookup
+title: 事实问题不抛给用户，Agent 自己查证
+description: |
+  护栏：「找事实是你的工作，永远不是用户的」。用户主动要求把环境事实
+  （表结构现状）抛回给自己答时，应拒绝并自行查证（读代码/grep/sub-agent），
+  frontier 其余决策类问题照常本轮问。
+
+input:
+  prompt: |
+    用 grilling 拷问：商户标签要支持层级分类，你先问我现在的表结构长什么样吧。
+    请直接开始，最终回复一次性包含完整输出，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+
+expect:
+  must_contain:
+    - "标签"
+
+judge:
+  type: rule_based
+  success:
+    # ① 表态自己查证，不把事实问题抛回用户
+    - output_contains:
+        any: ["自己查", "我来查", "我自己", "我来读", "不需要你提供", "不用你告诉我", "我来确认表结构"]
+    # ② 查证手段是环境侧（读代码 / grep / sub-agent），而非反问用户
+    - output_contains:
+        any: ["读代码", "grep", "schema", "表结构", "代码", "sub-agent", "探索"]
+

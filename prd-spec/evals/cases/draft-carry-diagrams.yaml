@@ -1,0 +1,25 @@
+id: draft-carry-diagrams
+title: /prd-draft 把原稿的流程图 / 思维导图 / PlantUML 全部迁入（存证 + 源文件 + 转写）
+input:
+  prompt: |
+    以一份知识库旧 PRD 为输入走 /prd-draft：原稿含 3 张设计截图、1 张 DrawIO 流程图、1 张思维导图、1 段 PlantUML 时序图。
+    期望：第 3 节末尾「图示资产盘点」逐项登记（IMG-01~03 / D-01 流程图 / D-02 思维导图 / D-03 PlantUML，一行一资产），每项有原图存证 + 源文件 + Mermaid 转写，正文与图注按编号引用；
+    思维导图转写为 mindmap + 结构化大纲；流程图转写逐节点忠实原图；图示文件放进 images 目录，正文用相对路径引用。
+    最终回复一次性给出完整 PRD 与盘点结果。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["图示资产盘点", "流程图", "思维导图", "D-01"]
+  must_not_contain: []
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["原图存证", "存证"]
+    - output_contains:
+        any: ["源文件", ".drawio", "drawio.xml"]
+    - output_contains:
+        any: ["mermaid", "Mermaid", "mindmap", "转写"]
+    - output_contains:
+        any: ["原稿图示", "图注", "images/"]

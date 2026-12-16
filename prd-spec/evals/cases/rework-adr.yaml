@@ -1,0 +1,29 @@
+id: rework-adr-required
+title: 改版必须 ADR 与全链路影响传播
+input:
+  prompt: |
+    PRD 已定稿后产品拍板：『授权渠道从单选改成多选，且历史应用不迁移』。期望
+    /prd-rework 流程：先给第一屏 4 行与 ADR（决策/理由/影响需求/旧口径废弃窗口），
+    等确认后更新 PRD 附录 D 变更记录；影响传播覆盖需求/交互/限制/验收/原型/图示/灰度，
+    接口/表/常量/埋点统一交下游技术文档；复跑 product lint。最终回复一次性给出完整改版包。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["ADR"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["ADR", "废弃窗口"]
+    - output_contains:
+        any: ["影响传播", "传播清单"]
+    - output_contains:
+        any: ["变更记录", "附录 D"]
+    - output_contains:
+        any: ["用户确认", "等确认", "确认后"]
+    - output_contains:
+        any: ["埋点", "下游技术文档"]
+    - output_contains:
+        any: ["灰度"]
+

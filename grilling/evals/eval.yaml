@@ -1,0 +1,49 @@
+# skill-up 评测配置 schema 版本，勿改
+schema_version: v1alpha1
+
+environment:
+  # 对话式拷问 skill，评测只验证首轮行为护栏与输出格式，无需沙箱
+  type: none
+
+skills:
+  # 被测 skill 本身
+  - source: local_path
+    path: .
+
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    # 首轮按轮次格式输出（编号问题 + 推荐答案）
+    - evals/cases/round-format.yaml
+    # 事实问题不抛给用户，Agent 自己查证
+    - evals/cases/fact-self-lookup.yaml
+    # 术语锐化 → 当场写入 CONTEXT.md
+    - evals/cases/term-context.yaml
+    # 决策满足 ADR 三条件 → 落 ADR
+    - evals/cases/adr-conditions.yaml
+    # NOT for 分流：PRD 撰写路由到 prd-spec
+    - evals/cases/not-for-prd.yaml
+    # 用户离线 → 假设推进不空等
+    - evals/cases/offline-assumptions.yaml
+  defaults:
+    timeout_seconds: 600
+    max_turns: 4
+    retry_policy:
+      max_retries: 2
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]
+

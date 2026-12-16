@@ -1,0 +1,38 @@
+{
+  "skills": {
+    "sample-skill-a": {
+      "path": "./sample-skill-a/SKILL.md",
+      "verdict": "Improve",
+      "reason": "工作流步骤缺检查点",
+      "mtime": "2026-01-10 08:00:00Z",
+      "score": 84.3,
+      "dimensions": {
+        "1": 6,
+        "2": 5,
+        "3": 4,
+        "4": 6,
+        "5": 5,
+        "6": 7,
+        "7": 6,
+        "8": 5
+      }
+    },
+    "sample-skill-b": {
+      "path": "./sample-skill-b/SKILL.md",
+      "verdict": "Keep",
+      "reason": "结构完整，实测通过",
+      "mtime": "2026-01-11 08:00:00Z",
+      "score": 91.5,
+      "dimensions": {
+        "1": 9,
+        "2": 9,
+        "3": 9,
+        "4": 9,
+        "5": 9.5,
+        "6": 9,
+        "7": 9,
+        "8": 9.5
+      }
+    }
+  }
+}

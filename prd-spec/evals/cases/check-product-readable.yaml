@@ -1,0 +1,32 @@
+id: check-product-readable
+title: /prd-check 评审产品视角 PRD：结论卡、P 规则中文名、九维评分、图示资产迁入核对
+input:
+  prompt: |
+    /prd-check 评审一份产品视角 PRD（文首 TL;DR + 1~4 节 + 第 3 节需求表 + 附录 A~C）。文中第 3 节表有 1 条需求缺「限制条件」，
+    图示资产盘点声明图片 5 张但正文只有 4 张，第 4 节有一条阻断开发的 OQ 未在文首点名。按 review-report-template 出评审报告。
+    最终回复一次性给出完整报告。
+constraints:
+  timeout_seconds: 900
+  max_turns: 6
+expect:
+  must_contain: ["怎么读", "问题", "评分"]
+  must_not_contain: ["E7 验收断言", "T7 多租户七维", "C10 验收"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["结论卡", "结论：", "## 结论", "**结论**"]
+    - output_contains:
+        all: ["需重大修改"]
+    - output_contains:
+        any: ["不能进入开发", "能否进入开发：不能", "能否进入开发**：不能", "进入开发：不能", "关闭下面"]
+    - output_contains:
+        any: ["P3 需求与验收", "P3"]
+    - output_contains:
+        any: ["P2 图示资产", "P2"]
+    - output_contains:
+        any: ["P4 待定问题", "P4"]
+    - output_contains:
+        any: ["图示资产迁入核对", "图示资产"]
+    - output_contains:
+        any: ["python3 scripts/prd_lint.py", "prd_lint.py", "--profile product", "product"]

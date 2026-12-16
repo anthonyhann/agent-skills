@@ -1,0 +1,28 @@
+id: draft-generic-saas-accepted
+title: 通用 SaaS PRD 由统一 skill 接单
+input:
+  prompt: |
+    点名 prd-spec：写一份通用 SaaS 产品 PRD，要覆盖多租户数据隔离红线、埋点、计费、
+    灰度与验收。当前只有一句话『运营给商户打标签做分层运营』。期望本 skill 直接接单，
+    先批量问询产品目标/用户/场景与多租户七维，说明后续用文首 + 1~4 节 + 附录 A~E
+    和第 3 节需求表覆盖产品内容，不转交其他 PRD skill，不编造口径。最终回复一次性给出完整问询与后续结构说明。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["多租户"]
+  must_not_contain: ["## C10"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["数据隔离", "跨商户数据", "跨商家隔离", "跨租户", "租户隔离", "tenant_id"]
+    - output_contains:
+        any: ["埋点"]
+    - output_contains:
+        any: ["计费"]
+    - output_contains:
+        any: ["1~4", "第 3 节", "需求表", "需求细则"]
+    - output_contains:
+        any: ["灰度"]
+

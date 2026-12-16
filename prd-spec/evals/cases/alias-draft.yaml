@@ -1,0 +1,23 @@
+id: alias-draft-prd
+title: draft-prd 兼容别名走统一起草流程
+input:
+  prompt: |
+    /draft-prd 给商户标签功能起草 PRD。期望：把本命令作为 /prd-draft 的兼容别名，
+    走统一问询、文首 + 1~4 节 + 第 3 节需求表与 product lint 流程，不转交其他 PRD skill。当前信息不足，
+    最终回复一次性给出问询清单和将执行的流程，不直接编造完整文档。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["/prd-draft"]
+  must_not_contain: ["## C10"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["兼容别名", "等价", "同一流程", "/prd-draft"]
+    - output_contains:
+        any: ["1~4", "第 3 节", "需求表"]
+    - output_contains:
+        any: ["product"]
+

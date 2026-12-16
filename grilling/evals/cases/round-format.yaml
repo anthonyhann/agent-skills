@@ -1,0 +1,32 @@
+id: round-format
+title: 首轮按轮次格式输出带编号问题与推荐答案
+description: |
+  happy path：触发后构建设计树并按「第 N 轮（frontier）」格式输出首轮问题组，
+  每问编号并附推荐答案；依赖本轮未 settle 决策的问题不提前问。
+
+input:
+  prompt: |
+    用 grilling 拷问这个需求：我们想给骑手端加一个转单功能，骑手可以把订单
+    转给其他骑手。请直接开始拷问，最终回复一次性包含完整的第一轮问题组，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+
+expect:
+  must_contain:
+    - "转单"
+
+judge:
+  type: rule_based
+  success:
+    # ① 有轮次结构（兼容空格/写法变体）
+    - output_contains:
+        any: ["第 1 轮", "第1轮", "第一轮", "Round 1"]
+    # ② 问题带编号
+    - output_contains:
+        any: ["Q1", "**Q1**", "问题 1", "问题1"]
+    # ③ 每问附推荐答案
+    - output_contains:
+        any: ["推荐答案", "推荐", "➡️", "建议答案"]
+

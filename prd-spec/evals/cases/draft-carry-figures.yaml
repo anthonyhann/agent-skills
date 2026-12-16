@@ -1,0 +1,29 @@
+id: draft-carry-figures
+title: /prd-draft 把原稿图示资产全部迁入（能力模块原稿图示 + 图示资产盘点）
+input:
+  prompt: |
+    以一份带 20 张配图的知识库旧 PRD（需求表每行有配图列）为输入走 /prd-draft，生成产品视角 PRD（文首 + 1~4 节 + 附录 A~E）。
+    期望：先盘点原稿图示资产（图片 20 张 / 流程图 0 / 思维导图 0 / PlantUML 0）写进第 3 节末尾的「图示资产盘点」表；
+    第 3 节表后按模块分组的「原稿图示」里，每张图一行、以资产编号开头的图注「IMG-NN｜图 N｜端｜内容」，需求表「图示」列写 IMG-NN（图 N），图片数 = 盘点表声明数；图片放进文档同级的 images 目录，图注用相对路径；
+    口径已被 ADR 改掉的图在说明里标注。最终回复一次性给出 PRD 与图数核对结果。
+constraints:
+  timeout_seconds: 1200
+  max_turns: 4
+expect:
+  must_contain: ["图示资产盘点", "IMG-01"]
+  must_not_contain: []
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["图示资产盘点", "资产清单"]
+    - output_contains:
+        any: ["功能&设计", "### E01", "**E01**", "E01"]
+    - output_contains:
+        any: ["图 20", "20 张", "图数"]
+    - output_contains:
+        any: ["原稿图示", "图注", "图 1"]
+    - output_contains:
+        any: ["images/", "相对路径", "不引用原稿", "不得引用原稿"]
+    - output_contains:
+        any: ["需求细则", "FR-", "AC-"]

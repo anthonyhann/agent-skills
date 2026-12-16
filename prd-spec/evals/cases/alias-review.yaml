@@ -1,0 +1,35 @@
+id: alias-review-prd
+title: review-prd 兼容别名走统一评审流程
+input:
+  prompt: |
+    使用 prd-spec，先读取 SKILL.md 并确认命令路由。后续我将使用 /review-prd，
+    它是本 skill 内的兼容别名，不是宿主独立命令。
+    /review-prd 评审一份只有『功能：商户标签导入；验收：导入成功』的 PRD。
+    按 /prd-check 输出硬门禁+官方九维+多租户七维+风险分级，不能只给泛泛建议，
+    不得自创新评分维度。最终回复一次性给出完整评审结论。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["/prd-check"]
+  must_not_contain: ["9 维 × 5 分制", "七维质量审查", "未安装"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["兼容别名", "等价", "同一流程", "/prd-check"]
+    - output_contains:
+        any: ["九维"]
+    - output_contains:
+        any: ["七维", "多租户"]
+    - output_contains:
+        any: ["高风险", "高/中/低", "风险分级", "按风险排序", "| 风险 |"]
+    - output_contains:
+        any: ["FAIL", "P0"]
+    - output_contains:
+        any: ["目标清晰度"]
+    - output_contains:
+        any: ["多租户红线"]
+    - output_contains:
+        any: ["Σ÷9×10", "Σ ÷ 9 × 10", "÷9×10", "÷ 9 × 10"]
+

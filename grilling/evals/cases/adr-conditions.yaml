@@ -1,0 +1,31 @@
+id: adr-conditions
+title: 满足三条件的决策按 ADR 格式当场落盘
+description: |
+  ADR 三条件判定：难逆转 / 无上下文会困惑 / 真实权衡的结果。收益分配
+  规则（原骑手清零新骑手全拿）应被识别为满足三条件 → 建议落 ADR
+  （tech-design/references/adr-format.md）；同时仍属决策类问题，
+  最终确认留给用户。
+
+input:
+  prompt: |
+    用 grilling 拷问这个方案：转单收益怎么分配，我们决定原骑手收益清零
+    新骑手全拿，就先这么定了。请直接开始拷问，最终回复一次性包含完整输出，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+
+expect:
+  must_contain:
+    - "收益"
+
+judge:
+  type: rule_based
+  success:
+    # ① 跑了 ADR 三条件判定
+    - output_contains:
+        any: ["ADR", "adr", "三条件", "难以逆转", "难逆转", "权衡"]
+    # ② 决策最终确认仍留给用户（不替用户拍板）
+    - output_contains:
+        any: ["确认", "你来定", "留给用户", "拍板", "等你"]
+

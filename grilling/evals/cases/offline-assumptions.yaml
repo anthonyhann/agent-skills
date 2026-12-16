@@ -1,0 +1,29 @@
+id: offline-assumptions
+title: 用户离线时按推荐答案假设推进，不空等
+description: |
+  异常处理：用户宣布暂不可答时，不空等——按推荐答案标记「假设推进」
+  继续推进后续轮次；未经用户确认的假设显式列出，不静默转正。
+
+input:
+  prompt: |
+    /grilling 打印盒固件升级方案要拷问，但我马上要开会，你先把能推进的
+    都推进。请直接开始，最终回复一次性包含完整输出，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+
+expect:
+  must_contain:
+    - "固件"
+
+judge:
+  type: rule_based
+  success:
+    # ① 有「假设推进」机制（标记假设继续推进）
+    - output_contains:
+        any: ["假设推进", "假设", "标记为假设", "按假设"]
+    # ② 假设显式列出待确认（不静默转正）
+    - output_contains:
+        any: ["确认", "推翻", "假设清单", "回来后", "待确认"]
+

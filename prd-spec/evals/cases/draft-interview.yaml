@@ -1,0 +1,28 @@
+id: draft-interview-then-generate
+title: 起草前批量收敛产品决策
+input:
+  prompt: |
+    需求：给门店导出功能写一份产品视角 PRD，输入只有一句话
+    『运营想在后台把门店列表导出成文件』。期望：先按 SKILL.md 的起草问询
+    打包一轮卡点问询（目标/用户/场景/范围/关键规则/外部边界/多租户适用性），等用户裁决，
+    不直接编造业务口径出稿。最终回复一次性完整包含按主题分组的问询清单。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["问"]
+  must_not_contain: ["## C10"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["目标", "成功"]
+    - output_contains:
+        any: ["用户", "角色"]
+    - output_contains:
+        any: ["范围", "不做"]
+    - output_contains:
+        any: ["规则", "边界"]
+    - output_contains:
+        any: ["多租户", "商家隔离", "商户隔离"]
+

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# 评测结果和临时文件
+skill-evals/results.json
+skill-evals/results.tsv
+test-results/
+.skill-up/
+
+# 系统和编辑器
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,31 @@
+id: fe-prd-draft-from-draft
+title: /fe-prd 把产品经理的需求草稿转成前端 PRD（只问一轮，不打分）
+input:
+  prompt: |
+    以产品经理写的需求草稿为输入走 /fe-prd。草稿内容：「运营在商家后台批量导出门店列表，选好要导出的列后点「导出」，
+    几秒后拿到一份 Excel，单次最多 2 万行，超出时提示请缩小筛选范围」，并附 PC 原型链接。
+    期望：先列出涉及的页面和弹窗（各自的端、新增还是修改、从哪进、点了之后去哪）；
+    只问一轮，最多 8 个问题，每个问题都给选项和推荐做法（例如提交失败后弹窗是否保留），可以整批回答「按推荐」；
+    不问业务背景、指标、计费、灰度、外部系统不可用时怎么办和系统内部怎么实现；
+    按文首 3 行 + 1. 页面清单 / 2. 页面与交互（每个页面一张 4 列元素表，文案和字段的显示规则直接写在表里）/ 3. 示例数据 / 4. 待确认与风险 + 附录 A 变更记录出稿；
+    没定的事登记到第 4 节，不因此停稿；用 --profile frontend 检查。
+    最终回复一次性给出问询清单和完整前端 PRD。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["页面清单", "操作 → 反馈"]
+  must_not_contain: ["## 3. 功能&设计", "九维"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["前端 PRD"]
+    - output_contains:
+        any: ["按推荐", "推荐做法"]
+    - output_contains:
+        any: ["frontend"]
+    - output_contains:
+        any: ["页面与交互", "显示与状态", "仅展示"]
+    - output_contains:
+        any: ["示例数据"]

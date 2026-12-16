@@ -1,0 +1,29 @@
+name: 功能建议
+description: 想增加新的规则、新的输出模板，或者改进现有流程
+labels: [enhancement]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: 涉及哪个 skill
+      placeholder: grilling / prd-spec / skill-evals / security-guard
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 你想加什么
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么需要它
+      description: 说明使用场景。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你有实现思路吗
+      description: 选填。有思路会更快落地。

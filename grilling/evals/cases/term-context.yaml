@@ -1,0 +1,30 @@
+id: term-context-md
+title: 术语锐化后当场写入 CONTEXT.md
+description: |
+  边问边沉淀：用户用词模糊/多义（退款/取消/部分退款混用），被逼问出精确
+  边界后应当场按 tech-design/references/context-format.md 格式写入
+  项目 CONTEXT.md，不攒批。
+
+input:
+  prompt: |
+    用 grilling 拷问这个需求：退款要支持部分退款，不过有的场景是整单退，
+    我们内部有时也叫取消。请直接开始拷问，最终回复一次性包含完整输出，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+
+expect:
+  must_contain:
+    - "退款"
+
+judge:
+  type: rule_based
+  success:
+    # ① 识别到术语混用问题并逼问边界
+    - output_contains:
+        any: ["术语", "混用", "边界", "区分", "含义"]
+    # ② 锐化后落 CONTEXT.md（兼容大小写与中文表述）
+    - output_contains:
+        any: ["CONTEXT.md", "context.md", "术语表", "CONTEXT_M"]
+

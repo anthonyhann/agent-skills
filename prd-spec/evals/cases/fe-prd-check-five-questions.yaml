@@ -1,0 +1,32 @@
+id: fe-prd-check-five-questions
+title: /fe-prd-check 按五个问题评审前端 PRD，不打九维分数
+input:
+  prompt: |
+    用 /fe-prd-check 评审一份前端 PRD，不重新起草。这份前端 PRD 有三处问题：
+    第 2 节「导出」按钮那一行的「操作 → 反馈」是空的；另一行写了「弹出确认框」，但没有写出具体的文案；
+    页面清单里有一个「下载列表页」，第 2 节没有对应的小节。
+    期望：先运行 lint（--profile frontend），再按五个问题逐条回答（页面清单是否清楚、每个操作后的反馈是否写了、
+    加载中 / 没有数据 / 失败 / 没有权限四种情况是否交代、文案是否一字不差、PC 和 App 的差别是否写了）；
+    不打九维分数，结论是「补齐后能开发」，列出要补的事并点名 F2、F3、F4。
+    最终回复一次性给出不超过 1 页的评审报告。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["补齐后"]
+  must_not_contain: ["九维总分"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["五个问题", "五问"]
+    - output_contains:
+        any: ["F2"]
+    - output_contains:
+        any: ["F3"]
+    - output_contains:
+        any: ["F4"]
+    - output_contains:
+        any: ["frontend"]
+    - output_contains:
+        any: ["页面清单", "操作 → 反馈"]

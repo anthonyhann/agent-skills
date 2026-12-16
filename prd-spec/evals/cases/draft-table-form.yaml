@@ -1,0 +1,28 @@
+id: draft-table-form
+title: /prd-draft 第 3 节功能&设计产出需求表（领域 → 模块 → 功能 → 需求细则，带交互说明与限制条件）
+input:
+  prompt: |
+    用 /prd-draft 起草一份产品视角 PRD：运营在商家后台新增「批量导出门店列表」，目标是减少人工整理；
+    范围仅含导出任务创建、导出任务管理两个模块，每个模块 2 条需求；无外部系统，多租户要求商家只能导出本商家门店。
+    信息已足够，请直接出稿。第 3 节功能&设计按模板做成一张表：领域 / 模块 ｜ 功能 ｜ 需求细则 ｜ 交互说明 ｜ 限制条件 ｜ 验收 ｜ 图示。
+    最终回复一次性给出完整 PRD。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["需求细则", "交互说明", "限制条件"]
+  must_not_contain: ["## C4", "T3 字段映射"]
+judge:
+  type: rule_based
+  success:
+    - output_matches:
+        all:
+          - "FR-0?1\\b[\\s\\S]{0,1000}AC-0?1\\b"
+    - output_matches:
+        all:
+          - "\\|[^\\n]*FR-0?1\\b[^\\n]*\\|[^\\n]*\\|[^\\n]*AC-0?1\\b[^\\n]*\\|"
+    - output_matches:
+        all:
+          - "\\|\\s*领域\\s*/\\s*模块\\s*\\|\\s*功能\\s*\\|\\s*需求细则\\s*\\|\\s*交互说明\\s*\\|\\s*限制条件\\s*\\|\\s*验收\\s*\\|\\s*图示\\s*\\|"
+    - output_contains:
+        any: ["图示资产盘点", "图示资产清单", "图片 [0-9]+", "图片\\d+"]

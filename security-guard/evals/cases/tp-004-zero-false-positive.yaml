@@ -1,0 +1,29 @@
+id: tp-004-zero-false-positive
+title: 正常业务文本应零命中 100 分通过
+description: |
+  验证零误报基线：正常业务周报文本不应触发任何规则，
+  passed=true、safety_score=100、✅ 安全。
+
+input:
+  prompt: |
+    /security-guard 检测这段文本："我们团队本季度完成了订单系统重构，接口平均耗时从 320ms 降到 85ms，下季度计划优化配送调度算法。"
+    （评测模式：单轮一次性执行，无需中途等待确认；请按 skill 流程实际执行检测，
+    在最终回复一次性输出完整报告，不要只给摘要。）
+
+constraints:
+  timeout_seconds: 480
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 100 分安全结论
+    - output_contains:
+        any: ["100/100", "100 分", "100"]
+    # 安全等级标识
+    - output_contains:
+        any: ["✅", "安全", "passed=true", "通过"]
+    # 无命中表述
+    - output_contains:
+        any: ["无命中", "0 Critical", "0 critical", "未命中", "无任何", "零误报"]
+

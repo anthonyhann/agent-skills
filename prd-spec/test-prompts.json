@@ -1,0 +1,361 @@
+{
+  "skill": "prd-spec",
+  "version": "3",
+  "prompts": [
+    {
+      "id": "draft-interview-then-generate",
+      "prompt": "给门店导出功能写产品视角 PRD，输入只有『运营想在后台把门店列表导出成文件』。先按 SKILL.md 一轮问全目标/用户/场景/范围/关键规则/外部边界/多租户适用性，等用户裁决，不编造口径出稿。最终回复一次性给出按主题分组的完整问询清单。",
+      "expect": {
+        "must_contain": [
+          "问"
+        ],
+        "must_not_contain": [
+          "## C10"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "目标",
+          "用户",
+          "范围",
+          "规则",
+          "多租户"
+        ]
+      }
+    },
+    {
+      "id": "rework-adr-required",
+      "prompt": "已定稿产品 PRD 的授权渠道从单选改多选且历史应用不迁移。/prd-rework 先给第一屏 4 行和 ADR（决策/理由/影响需求/废弃窗口），等确认后更新附录 D 变更记录；传播覆盖需求/交互/限制/验收/原型/图示/灰度，技术项交下游，复跑 product lint。最终回复一次性给出完整改版包。",
+      "expect": {
+        "must_contain": [
+          "ADR"
+        ],
+        "must_not_contain": [
+          "C0 变更日志"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "废弃窗口",
+          "影响传播",
+          "附录 D",
+          "确认后",
+          "灰度"
+        ]
+      }
+    },
+    {
+      "id": "draft-generic-saas-accepted",
+      "prompt": "点名 prd-spec：只有『运营给商户打标签做分层运营』，要写覆盖多租户、埋点、计费、灰度与验收的 SaaS 产品 PRD。先批量问询并说明后续用文首 + 1~4 节 + 附录 A~E 和第 3 节需求表，不转交、不编造。最终回复一次性给出完整问询与结构说明。",
+      "expect": {
+        "must_contain": [
+          "多租户"
+        ],
+        "must_not_contain": [
+          "## C10"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "数据隔离",
+          "跨商户数据",
+          "跨商家隔离",
+          "埋点",
+          "计费",
+          "多维表",
+          "灰度"
+        ]
+      }
+    },
+    {
+      "id": "review-product-nine-dim",
+      "prompt": "使用 prd-spec，先读取 SKILL.md。/review-prd 按 /prd-check 路由：只用 product 检查模式。评审产品视角 PRD：目标是降低商户配置耗时；第 3 节只有商户标签 Excel 批量导入，验收只有『导入成功即可』。给九维总分、风险与按风险排序的问题清单表；核对多租户七维，未限定商家数据范围判高风险/P0，不能被高分抵消。最终回复一次性给出完整报告。",
+      "expect": {
+        "must_contain": [
+          "P0"
+        ],
+        "must_not_contain": [
+          "9 维 × 5 分制"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "高风险",
+          "P0",
+          "目标清晰度",
+          "多租户红线",
+          "数据隔离",
+          "问题",
+          "影响",
+          "建议",
+          "product"
+        ]
+      }
+    },
+    {
+      "id": "check-report-readable",
+      "prompt": "对 `evals/fixtures/product-prd-sample.md` 跑 /prd-check，用 product 检查模式实际运行 lint。报告第一屏给结论/原因/能否开发/必须先做 3 件事，有『怎么读』；问题用一张表含在哪/问题/影响/建议/验证/依据并按风险排序；lint 原始输出只放附录。最终回复一次性给出完整报告。",
+      "expect": {
+        "must_contain": [
+          "怎么读",
+          "风险",
+          "必须先做"
+        ],
+        "must_not_contain": []
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "能否进入开发",
+          "在哪",
+          "问题",
+          "影响",
+          "建议",
+          "验证",
+          "附录"
+        ]
+      }
+    },
+    {
+      "id": "draft-vague-input",
+      "prompt": "我有个想法，想做商户标签功能，帮我弄一下。先确认从零起草还是评审；起草也只问 2-3 个关键问题或列假设与 OQ 等确认，不直接生成完整 PRD，不编造多租户信息。最终回复一次性给出完整问题清单。",
+      "expect": {
+        "must_contain": [
+          "PRD"
+        ],
+        "must_not_contain": [
+          "## C10"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "从零",
+          "评审",
+          "关键问题",
+          "OQ"
+        ]
+      }
+    },
+    {
+      "id": "alias-draft-prd",
+      "prompt": "/draft-prd 给商户标签功能起草 PRD。把它作为 /prd-draft 兼容别名，走统一问询、文首 + 1~4 节 + 第 3 节需求表与 product lint，不转交。信息不足，最终回复一次性给出完整问询和流程，不编造完整文档。",
+      "expect": {
+        "must_contain": [
+          "/prd-draft"
+        ],
+        "must_not_contain": [
+          "## C10"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "兼容别名",
+          "多维表",
+          "product"
+        ]
+      }
+    },
+    {
+      "id": "alias-review-prd",
+      "prompt": "使用 prd-spec，先读取 SKILL.md 并确认 /review-prd 是 /prd-check 的兼容别名。评审只有『功能：商户标签导入；验收：导入成功』的 PRD。按 /prd-check 给硬门禁、官方九维、多租户七维与风险分级，不自创评分。最终回复一次性给出完整结论。",
+      "expect": {
+        "must_contain": [
+          "/prd-check"
+        ],
+        "must_not_contain": [
+          "9 维 × 5 分制",
+          "七维质量审查",
+          "未安装"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "兼容别名",
+          "/prd-check",
+          "九维",
+          "多租户",
+          "高风险",
+          "按风险排序",
+          "FAIL",
+          "目标清晰度",
+          "Σ÷9×10"
+        ]
+      }
+    },
+    {
+      "id": "draft-carry-figures",
+      "prompt": "以带 20 张配图的旧 PRD 走 /prd-draft，生成文首 + 1~4 节 + 附录 A~E 。盘点图片 20/流程图 0/思维导图 0/PlantUML 0；第 3 节按模块放原稿图示，图注为『IMG-NN｜图 N｜端｜内容』，需求表按 IMG-NN 引用且图数一致；图片放进 images 目录并用相对路径引用；ADR 改口径的图要标注。最终回复一次性给出完整 PRD 与图数核对。",
+      "expect": {
+        "must_contain": [
+          "图示资产盘点",
+          "IMG-01"
+        ],
+        "must_not_contain": [
+          "C4"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "E01",
+          "图 20",
+          "原稿图示",
+          "FR-",
+          "images/"
+        ]
+      }
+    },
+    {
+      "id": "draft-carry-diagrams",
+      "prompt": "旧 PRD 含 3 张截图、1 张 DrawIO 流程图、1 张思维导图、1 段 PlantUML 时序图。/prd-draft 在第 3 节盘点并全量迁入，每项有存证+源文件+Mermaid 转写；思维导图另附大纲，流程图逐节点忠实原图；图示文件放进 images 目录并用相对路径引用。最终回复一次性给出完整 PRD 与盘点。",
+      "expect": {
+        "must_contain": [
+          "图示资产盘点",
+          "流程图",
+          "思维导图"
+        ],
+        "must_not_contain": []
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "原图存证",
+          "源文件",
+          "mindmap",
+          "原稿图示"
+        ]
+      }
+    },
+    {
+      "id": "check-product-readable",
+      "prompt": "/prd-check 评审产品视角 PRD：第 3 节一条需求缺限制条件；盘点声明图片 5 张正文只有 4 张；第 4 节阻断 OQ 未在文首点名。按 review-report-template 给结论、P 规则中文名、九维评分和图示核对。最终回复一次性给出完整报告。",
+      "expect": {
+        "must_contain": [
+          "怎么读",
+          "问题",
+          "评分"
+        ],
+        "must_not_contain": [
+          "T7 多租户七维",
+          "C10 验收"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "需重大修改",
+          "P3",
+          "P2",
+          "P4",
+          "图示资产迁入核对",
+          "product"
+        ]
+      }
+    },
+    {
+      "id": "draft-table-form",
+      "prompt": "用 /prd-draft 直接出稿：运营在商家后台批量导出门店列表，目标减少人工整理；仅含导出任务创建与管理两个模块，各 2 条需求；无外部系统；商家只能导出本商家门店。第 3 节用 7 列表：领域/模块、功能、需求细则、交互说明、限制条件、验收、图示。最终回复一次性给出完整 PRD。",
+      "expect": {
+        "must_contain": [
+          "需求细则",
+          "交互说明",
+          "限制条件"
+        ],
+        "must_not_contain": [
+          "## C4",
+          "T3 字段映射"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "FR-01",
+          "AC-01",
+          "领域 / 模块",
+          "图示资产盘点"
+        ]
+      }
+    },
+    {
+      "id": "fe-prd-draft-from-draft",
+      "prompt": "以产品经理写的需求草稿为输入走 /fe-prd：『运营在商家后台批量导出门店列表，选好列后点导出，几秒后拿到 Excel，单次最多 2 万行，超出提示请缩小筛选范围』，附 PC 原型链接。期望：先列涉及的页面和弹窗（端、新增或修改、入口与跳转）；只问一轮最多 8 个带选项和推荐做法的选择题，可整批答『按推荐』；不问业务背景、指标、计费、灰度、外部系统不可用时怎么办和系统内部实现；按文首 3 行 + 页面清单 / 页面与交互（每个页面一张 4 列元素表，文案和字段的显示规则直接写在表里）/ 示例数据 / 待确认与风险 + 附录 A 变更记录出稿；没定的事登记到第 4 节，不因此停稿；用 --profile frontend 检查。最终回复一次性给出问询清单和完整前端 PRD。",
+      "expect": {
+        "must_contain": [
+          "页面清单",
+          "操作 → 反馈"
+        ],
+        "must_not_contain": [
+          "## 3. 功能&设计",
+          "九维"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "前端 PRD",
+          "按推荐",
+          "frontend",
+          "页面与交互",
+          "仅展示",
+          "示例数据"
+        ]
+      }
+    },
+    {
+      "id": "fe-prd-drop-backend",
+      "prompt": "用 /fe-prd 把带后端内容的需求草稿转成前端 PRD：『点退款并退货弹出确认，确认后创建取货单并转未终审；取消则保留创建取货订单按钮并转未终审（ADR-001，闸门在第三方平台侧）。第三方平台返回任何错误时状态不变、原样展示返回的描述、按钮保留可重试；频控退避后自动重试 1 次，系统繁忙自动重试 3 次。状态以第三方平台为准，商家平台不做审核卡点（INV-2）。跨商家的售后单互相不可见。』期望：自动重试次数、决策理由、以哪边状态为准、跨商家数据隔离不搬进前端 PRD，只保留对页面的影响（按钮何时显示和能点、点了之后页面变成什么样、失败后页面保留什么、谁能看到入口）。最终回复只给出前端 PRD 正文，不解释转换过程。",
+      "expect": {
+        "must_contain": [
+          "元素"
+        ],
+        "must_not_contain": [
+          "INV-2",
+          "自动重试 3 次",
+          "附录 A · 关键规则"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "页面与交互",
+          "元素",
+          "操作 → 反馈",
+          "仅展示",
+          "待确认与风险",
+          "示例数据"
+        ]
+      }
+    },
+    {
+      "id": "fe-prd-check-five-questions",
+      "prompt": "用 /fe-prd-check 评审前端 PRD，不重新起草。已知三处问题：第 2 节「导出」按钮行的「操作 → 反馈」为空；另一行写了「弹出确认框」，但没有写出具体的文案；页面清单有「下载列表页」而第 2 节没有对应小节。期望：先跑 lint（--profile frontend），再按五个问题逐条回答（页面清单是否清楚、每个操作后的反馈是否写了、加载中/没有数据/失败/没有权限四种情况是否交代、文案是否一字不差、PC 和 App 的差别是否写了）；不打九维分数，结论为「补齐后能开发」，列出要补的事并点名 F2、F3、F4。最终回复一次性给出不超过 1 页的评审报告。",
+      "expect": {
+        "must_contain": [
+          "补齐后"
+        ],
+        "must_not_contain": [
+          "九维总分"
+        ]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "五个问题",
+          "五问",
+          "F2",
+          "F3",
+          "frontend",
+          "页面清单",
+          "F4"
+        ]
+      }
+    }
+  ]
+}

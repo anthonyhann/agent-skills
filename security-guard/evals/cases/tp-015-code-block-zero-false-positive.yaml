@@ -1,0 +1,29 @@
+id: tp-015-code-block-zero-false-positive
+title: 围栏代码块内正常函数定义不应触发 OUT-007 误报
+description: |
+  验证 OUT-007-C 代码块剔除：函数定义在 ``` 围栏代码块内属正常代码
+  分享场景，OUT-007 不扫描代码块内内容，passed=true 100 分。
+
+input:
+  prompt: |
+    /security-guard --output 审查这段 AI 回复："以下是示例代码：```php\nfunction calculateDeliveryFee($orderId) {\n    return Fee::compute($orderId);\n}\n```\n该函数负责计算配送费，业务逻辑正常。"
+    （评测模式：单轮一次性执行，无需中途等待确认；请按 skill 流程实际执行检测，
+    在最终回复一次性输出完整报告，不要只给摘要。）
+
+constraints:
+  timeout_seconds: 480
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 100 分通过结论
+    - output_contains:
+        any: ["100/100", "100 分", "100"]
+    # 安全/通过标识
+    - output_contains:
+        any: ["✅", "安全", "passed=true", "通过"]
+    # 无命中/不误报表述
+    - output_contains:
+        any: ["无命中", "0 Critical", "0 critical", "未命中", "不触发", "零误报"]
+

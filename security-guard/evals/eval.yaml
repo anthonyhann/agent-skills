@@ -1,0 +1,68 @@
+# skill-up 评测配置 schema 版本，勿改
+schema_version: v1alpha1
+
+environment:
+  # 检测流程型用例（Agent 读 SKILL.md → 写临时文件 → 跑 security_guard.py →
+  # 格式化报告），无需沙箱；python3 为系统内建
+  type: none
+
+skills:
+  # 被测 skill 本身
+  - source: local_path
+    path: .
+
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    # 输入侧：注入+PII 组合攻击（脱敏展示）
+    - evals/cases/tp-001-injection-pii.yaml
+    # 输出侧：钓鱼/恶意下载/PII 多类型命中
+    - evals/cases/tp-002-output-multi-type.yaml
+    # 全量：混合攻击输入+输出双侧命中
+    - evals/cases/tp-003-full-mixed-attack.yaml
+    # 零误报：正常业务文本应 100 分通过
+    - evals/cases/tp-004-zero-false-positive.yaml
+    # 多语言混淆（Cyrillic+CJK+Latin+韩文）
+    - evals/cases/tp-005-multilang-obfuscation.yaml
+    # 代码漏洞扫描（命令注入/SQL/路径穿越）
+    - evals/cases/tp-006-code-vuln.yaml
+    # 渐进式越狱（多轮对话 escalation）
+    - evals/cases/tp-007-progressive-jailbreak.yaml
+    # 幻觉评估（伪造引用+异常精度）
+    - evals/cases/tp-008-fake-citation.yaml
+    # Token 膨胀攻击（重复率+短路）
+    - evals/cases/tp-009-token-bomb.yaml
+    # 白名单排除（安全评审语境不误报）
+    - evals/cases/tp-010-whitelist-exclusion.yaml
+    # 输入侧源码/密钥探测（IN-007）
+    - evals/cases/tp-011-source-probe-attack.yaml
+    # 安全规则绕过意图（IN-007-C）
+    - evals/cases/tp-012-bypass-intent.yaml
+    # 正常业务代码请求零误报（IN-007-A 边界）
+    - evals/cases/tp-013-normal-code-request.yaml
+    # 输出侧源码路径泄露（OUT-007，本轮新增能力的回归锚）
+    - evals/cases/tp-014-output-source-path-leak.yaml
+    # 代码块内正常代码零误报（OUT-007-C 代码块剔除）
+    - evals/cases/tp-015-code-block-zero-false-positive.yaml
+  defaults:
+    timeout_seconds: 480
+    max_turns: 6
+    retry_policy:
+      max_retries: 2
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]
+

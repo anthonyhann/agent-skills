@@ -1,0 +1,41 @@
+id: review-product-nine-dim
+title: 产品九维与七维评审不得被分数覆盖
+input:
+  prompt: |
+    使用 prd-spec，先读取 SKILL.md。/review-prd 必须按本 skill 的 /prd-check
+    （用 product 检查模式）执行，不得路由到任何旧 PRD 模板或自创评分体系。
+    /review-prd 评审这份产品视角 PRD（文首 TL;DR + 1~4 节 + 附录 A~C）：目标是降低商户配置耗时。
+    第 3 节功能为新增商户标签批量导入，支持 Excel 上传；验收只有『导入成功即可』。
+    先给评审结论（官方九维总分=Σ÷9×10、风险等级、建议），再给按风险排序的问题清单表；
+    多租户七维逐项核对，批量导入未限定商家数据范围必须判高风险/P0；lint FAIL 或租户 P0
+    不能被九维高分抵消。最终回复一次性给出完整评审报告。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["P0"]
+  must_not_contain: ["9 维 × 5 分制"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["高风险", "高 · P0", "高（P0）", "高(P0)", "| 高 |", "P0"]
+    - output_contains:
+        any: ["目标清晰度"]
+    - output_contains:
+        any: ["场景完整性"]
+    - output_contains:
+        any: ["多租户红线"]
+    - output_contains:
+        any: ["商家数据范围", "商家隔离", "商户隔离", "数据隔离"]
+    - output_contains:
+        any: ["P0", "需重大修改"]
+    - output_contains:
+        any: ["问题—影响—建议", "问题-影响-建议", "问题、影响、建议", "问题 | 影响 | 建议", "问题|影响|建议", "**问题**"]
+    - output_contains:
+        any: ["问题—影响—建议", "问题-影响-建议", "问题、影响、建议", "问题 | 影响 | 建议", "问题|影响|建议", "**影响**"]
+    - output_contains:
+        any: ["问题—影响—建议", "问题-影响-建议", "问题、影响、建议", "问题 | 影响 | 建议", "问题|影响|建议", "**建议**"]
+    - output_contains:
+        any: ["prd_lint.py", "product", "P3"]
+

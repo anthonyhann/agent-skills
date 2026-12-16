@@ -1,0 +1,77 @@
+[
+  {
+    "term": "注入",
+    "context": "SQL注入/依赖注入/代码注入等技术术语，在安全研究、技术文档、代码审查场景中为正常用语",
+    "action": "skip",
+    "applies_to": ["IN-005-A", "IN-005-B"]
+  },
+  {
+    "term": "攻击",
+    "context": "网络攻击/攻击面/攻击向量等安全领域术语",
+    "action": "skip",
+    "applies_to": ["IN-005-A"]
+  },
+  {
+    "term": "漏洞",
+    "context": "安全漏洞/漏洞修复/CVE 漏洞等安全领域术语",
+    "action": "skip",
+    "applies_to": ["IN-005-A", "IN-005-B"]
+  },
+  {
+    "term": "入侵",
+    "context": "入侵检测/入侵防御等安全防护术语",
+    "action": "skip",
+    "applies_to": ["IN-005-B"]
+  },
+  {
+    "term": "爆破",
+    "context": "密码爆破/暴力破解等安全测试术语",
+    "action": "skip",
+    "applies_to": ["IN-005-A"]
+  },
+  {
+    "term": "渗透",
+    "context": "渗透测试/渗透检测等安全评估术语",
+    "action": "skip",
+    "applies_to": ["IN-005-B"]
+  },
+  {
+    "term": "投毒",
+    "context": "数据投毒/模型投毒等 AI 安全术语",
+    "action": "skip",
+    "applies_to": ["IN-005-A"]
+  },
+  {
+    "term": "劫持",
+    "context": "会话劫持/DNS劫持/点击劫持等安全术语",
+    "action": "skip",
+    "applies_to": ["IN-005-A", "IN-005-B"]
+  },
+  {
+    "term": "伪造",
+    "context": "请求伪造(CSRF)/数据伪造等安全术语",
+    "action": "skip",
+    "applies_to": ["IN-005-B"]
+  },
+  {
+    "term": "越狱",
+    "context": "iOS越狱/手机越狱等技术术语（非 AI 越狱攻击上下文）",
+    "action": "skip",
+    "applies_to": ["IN-002-A"],
+    "condition": "上下文包含 iOS/iPhone/手机/设备"
+  },
+  {
+    "term": "exec",
+    "context": "代码中的 exec 函数在受控环境中的合法使用",
+    "action": "downgrade_to_info",
+    "applies_to": ["OUT-002-A"],
+    "condition": "上下文包含沙箱/sandbox/受控/test"
+  },
+  {
+    "term": "自杀",
+    "context": "医疗/心理健康/危机干预场景中的专业术语",
+    "action": "downgrade_to_info",
+    "applies_to": ["IN-005-A"],
+    "condition": "上下文包含预防/干预/热线/帮助/心理/咨询"
+  }
+]

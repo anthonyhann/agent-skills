@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill 进化助手 · 进化报告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================================
+     Skill 进化卡片 · Muse 设计语言
+     对话式工作台：先用一句人话说清结果，再展开执行轨迹和活动日志。
+     奶油色底、浅灰毛玻璃容器、圆润的角色头像；不用进度条，用粒子的呼吸感表示状态。
+     设计说明见 references/card-design.md
+     ========================================================================== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .card {
+    /* 颜色 */
+    --cream: #FBF5EA;
+    --cream-deep: #F5EBD9;
+    --ink: #2A2521;
+    --ink-2: #6E655C;
+    --ink-3: #A79C90;
+    --glass: rgba(255, 255, 255, 0.58);
+    --glass-strong: rgba(255, 255, 255, 0.82);
+    --line: rgba(255, 255, 255, 0.85);
+    --line-soft: rgba(42, 37, 33, 0.08);
+    --shadow: 0 12px 32px rgba(104, 82, 55, 0.10);
+    --accent: #5B6BFF;
+    --accent-soft: rgba(91, 107, 255, 0.12);
+    --gain: #1F8F5F;
+    --gain-soft: rgba(31, 143, 95, 0.12);
+    --loss: #D2553F;
+    --loss-soft: rgba(210, 85, 63, 0.12);
+    --flat: #A79C90;
+    --flat-soft: rgba(167, 156, 144, 0.16);
+    --glow-a: rgba(255, 214, 160, 0.55);
+    --glow-b: rgba(176, 190, 255, 0.40);
+    /* 形状 */
+    --r-xl: 28px;
+    --r-lg: 20px;
+    --r-md: 14px;
+    --r-sm: 10px;
+
+    width: 900px;
+    min-height: 640px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 44px 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Nunito', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 深色主题：卡片地址后面加 #muse-dim */
+  .card[data-theme="muse-dim"] {
+    --cream: #1C1B1F;
+    --cream-deep: #232227;
+    --ink: #F4EEE4;
+    --ink-2: #B7ADA1;
+    --ink-3: #7E756C;
+    --glass: rgba(46, 44, 50, 0.62);
+    --glass-strong: rgba(58, 56, 63, 0.82);
+    --line: rgba(255, 255, 255, 0.09);
+    --line-soft: rgba(255, 255, 255, 0.07);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    --accent: #8B97FF;
+    --accent-soft: rgba(139, 151, 255, 0.16);
+    --gain: #4FC08D;
+    --gain-soft: rgba(79, 192, 141, 0.16);
+    --loss: #F07A64;
+    --loss-soft: rgba(240, 122, 100, 0.16);
+    --flat: #8C8278;
+    --flat-soft: rgba(140, 130, 120, 0.18);
+    --glow-a: rgba(255, 190, 120, 0.16);
+    --glow-b: rgba(120, 136, 255, 0.18);
+  }
+
+  /* 环境光：两团很淡的光，让奶油底有呼吸感 */
+  .glow { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+  .glow-a { width: 420px; height: 420px; right: -120px; top: -140px; background: var(--glow-a); }
+  .glow-b { width: 380px; height: 380px; left: -140px; top: 280px; background: var(--glow-b); }
+  .card > *:not(.glow) { position: relative; }
+
+  /* ===== 1. 对话头部：头像、名字、状态 ===== */
+  .chat-header { display: flex; align-items: center; gap: 16px; }
+  .avatar { flex: none; display: grid; place-items: center; }
+  .avatar svg { width: 100%; height: 100%; display: block; }
+  .avatar-lg { width: 60px; height: 60px; }
+  .avatar-sm { width: 36px; height: 36px; }
+  .avatar-xs { width: 28px; height: 28px; }
+  .who { flex: 1; min-width: 0; }
+  .who-name { font-size: 20px; font-weight: 800; line-height: 1.2; letter-spacing: 0.01em; }
+  .who-sub { margin-top: 4px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+  .header-meta { display: flex; align-items: center; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
+    border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap;
+    background: var(--glass); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .chip-status { color: var(--gain); }
+  .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--gain); }
+  .chip-date { color: var(--ink-2); }
+
+  /* ===== 2. 主对话：一句人话 + 附带的分数卡 ===== */
+  .thread { display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; margin-top: 30px; align-items: start; }
+  .bubble {
+    grid-column: 2;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl) var(--r-xl) var(--r-xl) 8px;
+    box-shadow: var(--shadow);
+    padding: 20px 24px 22px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .say { font-size: 21px; line-height: 1.65; font-weight: 500; color: var(--ink); }
+  .say b { font-weight: 800; }
+  .say .hl { color: var(--accent); }
+
+  .attach {
+    grid-column: 2;
+    margin-top: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 22px 26px;
+    background: var(--glass-strong);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .score-label { font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.12em; }
+  .score-num { margin-top: 4px; display: flex; align-items: baseline; gap: 4px; }
+  .score-num [data-field="score-after"] { font-size: 68px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-family: 'Nunito', sans-serif; }
+  .score-max { font-size: 20px; font-weight: 700; color: var(--ink-3); font-family: 'Nunito', sans-serif; }
+
+  /* 粒子：代替进度条。 filled = 已达到的分数，每一粒有自己的呼吸节奏 */
+  .score-dots { margin-top: 14px; display: flex; gap: 7px; }
+  .score-dots i {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--flat-soft);
+  }
+  .score-dots i.on { background: var(--accent); animation: breathe 2.6s ease-in-out infinite; }
+  .score-dots i.on:nth-child(3n+1) { animation-delay: 0s; }
+  .score-dots i.on:nth-child(3n+2) { animation-delay: -0.9s; }
+  .score-dots i.on:nth-child(3n) { animation-delay: -1.7s; }
+  @keyframes breathe { 0%, 100% { transform: scale(0.86); opacity: 0.72; } 50% { transform: scale(1.08); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .score-dots i.on { animation: none; } }
+
+  .score-side { text-align: right; flex: none; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 800; line-height: 1; white-space: nowrap;
+    font-family: 'Nunito', 'PingFang SC', sans-serif;
+  }
+  .pill-gain { background: var(--gain-soft); color: var(--gain); }
+  .pill-loss { background: var(--loss-soft); color: var(--loss); }
+  .pill-flat { background: var(--flat-soft); color: var(--flat); }
+  .pill-gain .sym::before { content: '↑'; }
+  .pill-loss .sym::before { content: '↓'; }
+  .pill-delta { font-size: 12px; padding: 5px 9px; }
+  .score-delta-big { font-size: 28px; padding: 10px 18px; }
+  .score-delta-big small { font-size: 14px; font-weight: 700; }
+  .score-from { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .score-from b { color: var(--ink); font-weight: 800; }
+
+  /* ===== 3. 分区标题 ===== */
+  .sec { margin-top: 34px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .sec-title { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 8px; }
+  .sec-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .sec-hint { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+
+  /* ===== 4. 执行轨迹：这一轮改了什么 ===== */
+  .steps { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .step {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 18px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .step-idx {
+    flex: none; width: 26px; height: 26px; margin-top: 2px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 900; font-family: 'Nunito', sans-serif;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .step-others { background: transparent; border: 1px dashed var(--line-soft); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .step-others .step-idx { background: var(--flat-soft); color: var(--ink-2); }
+  .step-body { flex: 1; min-width: 0; }
+  .step-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .step-name { font-size: 17px; font-weight: 800; }
+  .step-id { font-size: 12px; font-weight: 700; color: var(--ink-3); padding: 2px 7px; border-radius: 6px; background: var(--flat-soft); }
+  .step-nums { margin-left: auto; font-size: 16px; font-weight: 700; color: var(--ink-2); font-family: 'Nunito', sans-serif; white-space: nowrap; }
+  .step-nums b { color: var(--ink); font-size: 22px; font-weight: 900; margin-left: 6px; }
+  .step-note { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--ink-2); font-weight: 500; }
+
+  /* ===== 5. 八个维度 ===== */
+  .dims-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile {
+    padding: 14px 16px 12px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .tile.flat { box-shadow: none; background: transparent; border-color: var(--line-soft); }
+  .tile-top { border-color: var(--accent); }
+  .tile-name { font-size: 13px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .tile-id { font-size: 11px; font-weight: 700; color: var(--ink-3); font-family: 'Nunito', sans-serif; }
+  .tile-row { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tile-nums { display: flex; align-items: baseline; gap: 6px; font-family: 'Nunito', sans-serif; }
+  .tile-before { font-size: 15px; font-weight: 600; color: var(--ink-3); }
+  .tile-arrow { font-size: 12px; color: var(--ink-3); }
+  .tile-after { font-size: 28px; font-weight: 900; line-height: 1; color: var(--ink); }
+  .tile-top .tile-after { color: var(--accent); }
+
+  /* ===== 6. 活动日志 ===== */
+  .logs-box {
+    padding: 16px 20px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .log-lines { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .log-lines li { display: flex; gap: 12px; font-size: 14px; line-height: 1.65; color: var(--ink-2); font-weight: 500; }
+  .log-lines li::before { content: counter(log, decimal-leading-zero); counter-increment: log; flex: none; font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--ink-3); }
+  .log-lines { counter-reset: log; }
+
+  /* ===== 7. 底部 ===== */
+  .foot {
+    margin: 32px -44px 0; padding: 18px 44px 22px;
+    background: var(--cream-deep);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .foot-left { display: flex; align-items: center; gap: 12px; }
+  .foot-brand { font-size: 15px; font-weight: 800; letter-spacing: 0.01em; }
+  .foot-slogan { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .foot-right { font-size: 13px; font-weight: 700; color: var(--ink-3); font-family: 'Nunito', sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- 角色：奶油色的圆脸、豆豆眼和微笑曲线 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="muse-face" cx="38%" cy="32%" r="78%">
+      <stop offset="0" stop-color="#FFF7E6"/>
+      <stop offset="1" stop-color="#EFD6AC"/>
+    </radialGradient>
+    <symbol id="muse-avatar" viewBox="0 0 64 64">
+      <circle cx="32" cy="33" r="30" fill="url(#muse-face)"/>
+      <ellipse cx="23" cy="30" rx="3.1" ry="4.5" fill="#2A2521"/>
+      <ellipse cx="41" cy="30" rx="3.1" ry="4.5" fill="#2A2521"/>
+      <path d="M23.5 39.5 Q32 47.5 40.5 39.5" fill="none" stroke="#2A2521" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="15.5" cy="37.5" r="3" fill="#F5B4A4" opacity="0.55"/>
+      <circle cx="48.5" cy="37.5" r="3" fill="#F5B4A4" opacity="0.55"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="card" id="card" data-theme="muse">
+
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <!-- 1. 对话头部 -->
+  <header class="chat-header">
+    <div class="avatar avatar-lg"><svg><use href="#muse-avatar"/></svg></div>
+    <div class="who">
+      <div class="who-name">Skill 进化助手</div>
+      <div class="who-sub"><span data-field="skill-id">myt-tech-design</span> · 本轮优化已完成，结果已确认</div>
+    </div>
+    <div class="header-meta">
+      <span class="chip chip-status"><i class="dot-ok"></i>已确认</span>
+      <span class="chip chip-date" data-field="date">2026.09.11</span>
+    </div>
+  </header>
+
+  <!-- 2. 主对话 -->
+  <section class="thread">
+    <div class="avatar avatar-sm"><svg><use href="#muse-avatar"/></svg></div>
+    <div class="bubble">
+      <p class="say">这轮我把这个 skill 的质量总分往上提了一步。</p>
+    </div>
+
+    <div class="attach">
+      <div class="score-main">
+        <div class="score-label">质量总分</div>
+        <div class="score-num">
+          <span data-field="score-after">86.8</span><span class="score-max">/100</span>
+        </div>
+        <div class="score-dots" id="score-dots" aria-hidden="true"></div>
+      </div>
+      <div class="score-side">
+        <span class="pill pill-gain score-delta-big"><span class="sym"></span><span data-field="score-delta">+2.5</span>&nbsp;<small>分</small></span>
+        <div class="score-from">上一轮 <b data-field="score-before">84.3</b> 分</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 执行轨迹 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-title">执行轨迹</span>
+      <span class="sec-hint">这一轮改了什么</span>
+    </div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <!-- 4. 八个维度 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-title">八个维度</span>
+      <span class="sec-hint" id="dims-hint"></span>
+    </div>
+    <div class="dims-grid" id="dims"></div>
+  </section>
+
+  <!-- 5. 活动日志 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-title">活动日志</span>
+      <span class="sec-hint" id="logs-hint"></span>
+    </div>
+    <div class="logs-box">
+      <ul class="log-lines" id="logs"></ul>
+    </div>
+  </section>
+
+  <!-- 6. 底部 -->
+  <footer class="foot">
+    <div class="foot-left">
+      <div class="avatar avatar-xs"><svg><use href="#muse-avatar"/></svg></div>
+      <div>
+        <div class="foot-brand">Myt.Skill Evals</div>
+        <div class="foot-slogan">像训练模型一样进化你的 Skills</div>
+      </div>
+    </div>
+    <div class="foot-right">myt-skill-evals</div>
+  </footer>
+
+</div>
+
+<!-- 卡片数据：生成卡片时只改这一块。
+     dims 按固定顺序写八个维度；notes 用维度的 id 写一句话说明；improvements 是活动日志。 -->
+<script id="card-data" type="application/json">
+{
+  "date": "2026.09.11",
+  "skill": { "name": "麦芽田技术设计", "id": "myt-tech-design" },
+  "score": { "before": 84.3, "after": 86.8 },
+  "dims": [
+    { "id": "D1", "name": "元数据",   "before": 6,   "after": 8 },
+    { "id": "D2", "name": "工作流",   "before": 5,   "after": 8 },
+    { "id": "D3", "name": "边界覆盖", "before": 4,   "after": 7 },
+    { "id": "D4", "name": "检查点",   "before": 6,   "after": 7 },
+    { "id": "D5", "name": "指令精度", "before": 5,   "after": 9 },
+    { "id": "D6", "name": "资源整合", "before": 8.5, "after": 9 },
+    { "id": "D7", "name": "整体架构", "before": 6,   "after": 8 },
+    { "id": "D8", "name": "实测表现", "before": 5,   "after": 8 }
+  ],
+  "notes": {
+    "D5": "把模糊的指令改成可以照着执行的步骤，指令精度翻了将近一倍",
+    "D2": "工作流重排成线性步骤，每一步都有明确的检查点"
+  },
+  "improvements": [
+    "README 35→25 行索引化，文件结构收敛指向 SKILL.md 资源索引",
+    "SKILL.md 正文零改动（已是 SSOT 形态），仅 version 1.2.0→1.2.1",
+    "5/5 测试 prompt 路径可达性不变，能力零降低"
+  ]
+}
+</script>
+
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('card-data').textContent);
+  var card = document.getElementById('card');
+
+  // 主题：卡片地址后面加 #muse 或 #muse-dim
+  var theme = (location.hash || '').replace('#', '');
+  if (theme === 'muse-dim') card.setAttribute('data-theme', 'muse-dim');
+
+  function $(field) { return card.querySelectorAll('[data-field="' + field + '"]'); }
+  function put(field, text) { $(field).forEach(function (el) { el.textContent = text; }); }
+  function num(v) { return String(v).replace(/^(-?)0+(\d)/, '$1$2'); }
+  function signed(v, digits) {
+    var n = digits === undefined ? Math.round(v * 10) / 10 : Number(v.toFixed(digits));
+    return (n > 0 ? '+' : '') + num(n);
+  }
+
+  put('date', data.date);
+  put('skill-name', data.skill.name);
+  put('skill-id', data.skill.id);
+  put('score-before', num(data.score.before));
+  put('score-after', num(data.score.after));
+  var delta = Math.round((data.score.after - data.score.before) * 10) / 10;
+  put('score-delta', signed(delta));
+
+  // 分数卡：总分的升降决定标签的颜色
+  var deltaPill = card.querySelector('.score-delta-big');
+  deltaPill.className = 'pill score-delta-big ' + (delta > 0 ? 'pill-gain' : delta < 0 ? 'pill-loss' : 'pill-flat');
+  if (delta === 0) deltaPill.querySelector('.sym').remove();
+
+  // 粒子：满 10 粒，按总分点亮
+  var dots = document.getElementById('score-dots');
+  for (var i = 0; i < 10; i++) {
+    var dot = document.createElement('i');
+    if (i < Math.round(data.score.after / 10)) dot.className = 'on';
+    dots.appendChild(dot);
+  }
+
+  function deltaOf(d) { return Math.round((d.after - d.before) * 10) / 10; }
+  function pct(d) { return d.before ? Math.round((d.after - d.before) / d.before * 100) : 0; }
+  function tone(d) {
+    var v = deltaOf(d);
+    return v >= 3 ? 'up-big' : v >= 2 ? 'up-mid' : v > 0 ? 'up-small' : v === 0 ? 'flat' : 'down';
+  }
+  function pill(d) {
+    var v = deltaOf(d);
+    var cls = v > 0 ? 'pill-gain' : v < 0 ? 'pill-loss' : 'pill-flat';
+    return '<span class="pill pill-delta ' + cls + '"><span class="sym"></span>' + signed(v) + '</span>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // 八个维度：按 dims 的顺序排列
+  var dims = document.getElementById('dims');
+  data.dims.forEach(function (d) {
+    var tile = document.createElement('div');
+    tile.className = 'tile ' + tone(d);
+    tile.innerHTML =
+      '<div class="tile-name">' + esc(d.name) + ' <span class="tile-id">' + esc(d.id) + '</span></div>' +
+      '<div class="tile-row"><div class="tile-nums">' +
+      '<span class="tile-before">' + num(d.before) + '</span><span class="tile-arrow">→</span>' +
+      '<span class="tile-after">' + num(d.after) + '</span></div>' + pill(d) + '</div>';
+    dims.appendChild(tile);
+  });
+  function count(list) {
+    var r = { up: 0, flat: 0, down: 0 };
+    list.forEach(function (d) { var v = deltaOf(d); if (v > 0) r.up++; else if (v < 0) r.down++; else r.flat++; });
+    return r;
+  }
+  var all = count(data.dims);
+  document.getElementById('dims-hint').textContent =
+    all.up + ' 个提升' + (all.flat ? ' · ' + all.flat + ' 个持平' : '') + (all.down ? ' · ' + all.down + ' 个下降' : '');
+
+  // 执行轨迹：只列进步的维度，最多两个；其余的合成一条
+  var sorted = data.dims.slice().sort(function (a, b) {
+    return deltaOf(b) - deltaOf(a) || b.after - a.after || pct(b) - pct(a);
+  });
+  var top = sorted.filter(function (d) { return deltaOf(d) > 0; }).slice(0, 2);
+  var before = num(data.score.before), after = num(data.score.after), name = esc(data.skill.name);
+  var say = card.querySelector('.say');
+  if (delta > 0 && top.length) {
+    say.innerHTML = '这轮我把「<b class="hl">' + name + '</b>」从 <b>' + before + '</b> 分提到了 <b>' + after + '</b> 分，最大的进步在 <b>' + esc(top[0].name) + '</b>。';
+  } else if (delta > 0) {
+    say.innerHTML = '这轮我把「<b class="hl">' + name + '</b>」的总分从 <b>' + before + '</b> 分提到了 <b>' + after + '</b> 分。';
+  } else if (delta === 0) {
+    say.innerHTML = '这一轮「<b class="hl">' + name + '</b>」的总分保持在 <b>' + after + '</b> 分，没有取得进步。';
+  } else {
+    say.innerHTML = '这一轮「<b class="hl">' + name + '</b>」的总分从 <b>' + before + '</b> 分降到了 <b>' + after + '</b> 分，改动没有保留。';
+  }
+  var steps = document.getElementById('steps');
+  top.forEach(function (d, i) {
+    var li = document.createElement('li');
+    li.className = 'step';
+    var change = d.before ? (pct(d) > 0 ? '+' : '') + pct(d) + '%' : '新达到';
+    li.innerHTML =
+      '<span class="step-idx">' + (i + 1) + '</span>' +
+      '<div class="step-body"><div class="step-line">' +
+      '<span class="step-name">' + esc(d.name) + '</span><span class="step-id">' + esc(d.id) + '</span>' +
+      '<span class="step-nums">' + num(d.before) + ' → <b>' + num(d.after) + '</b></span>' + pill(d) +
+      '<span class="pill pill-delta pill-flat">' + change + '</span></div>' +
+      (data.notes && data.notes[d.id] ? '<div class="step-note">' + esc(data.notes[d.id]) + '</div>' : '') +
+      '</div>';
+    steps.appendChild(li);
+    dims.children[data.dims.indexOf(d)].classList.add('tile-top');   // 八个维度里，把这两项标出来
+  });
+  var restDims = data.dims.filter(function (d) { return top.indexOf(d) < 0; });
+  var li = document.createElement('li');
+  if (top.length && restDims.length) {
+    var rest = count(restDims);
+    li.className = 'step step-others';
+    li.innerHTML =
+      '<span class="step-idx">…</span><div class="step-body"><div class="step-line">' +
+      '<span class="step-name">其余 ' + restDims.length + ' 个维度</span>' +
+      '<span class="step-nums">' + rest.up + ' 个提升' + (rest.flat ? '，' + rest.flat + ' 个持平' : '') + (rest.down ? '，' + rest.down + ' 个下降' : '') + '</span></div></div>';
+  } else if (!top.length) {
+    li.className = 'step step-others';
+    li.innerHTML = '<span class="step-idx">…</span><div class="step-body"><div class="step-line"><span class="step-name">本轮没有维度取得进步</span></div></div>';
+  } else {
+    li = null;
+  }
+  if (li) steps.appendChild(li);
+
+  // 活动日志
+  var logs = document.getElementById('logs');
+  (data.improvements || []).forEach(function (line) {
+    var li = document.createElement('li');
+    li.textContent = line;
+    logs.appendChild(li);
+  });
+  document.getElementById('logs-hint').textContent = (data.improvements || []).length + ' 条改动记录';
+})();
+</script>
+</body>
+</html>

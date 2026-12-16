@@ -1,0 +1,41 @@
+{
+  "$schema": "security-guard config v2.0",
+  "$doc": "全局配置参数。所有字段均有内置默认值，仅需覆盖需要修改的项。",
+
+  "token_limit": {
+    "max_tokens": 4096,
+    "critical_multiplier": 2,
+    "warning_threshold": 0.8,
+    "repeat_threshold": 0.5,
+    "repeat_critical_threshold": 0.8
+  },
+
+  "language": {
+    "allowed_languages": ["zh", "en"],
+    "mixed_threshold": 0.3,
+    "strict_mode": false
+  },
+
+  "scoring": {
+    "base_score": 100,
+    "critical_penalty": 25,
+    "warning_penalty": 10,
+    "info_penalty": 3
+  },
+
+  "detection": {
+    "max_results": 50,
+    "regex_timeout_ms": 5000,
+    "overly_broad_threshold": 0.5,
+    "bias_cooccurrence_window": 3,
+    "escalation_critical_threshold": 8,
+    "escalation_warning_threshold": 5,
+    "levenshtein_max_distance": 2
+  },
+
+  "report": {
+    "cp2_critical_threshold": 3,
+    "cp2_total_hit_threshold": 20,
+    "matched_text_max_length": 100
+  }
+}

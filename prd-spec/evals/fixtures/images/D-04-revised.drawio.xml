@@ -1,0 +1,2 @@
+<mxfile><diagram name="D-04"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="start" value="用户在抖音申请退款" style="rounded=1" vertex="1" parent="1"><mxGeometry x="40" y="40" width="240" height="60" as="geometry"/></mxCell><mxCell id="type" value="售后类型" style="rhombus" vertex="1" parent="1"><mxGeometry x="340" y="40" width="180" height="80" as="geometry"/></mxCell><mxCell id="edge" edge="1" source="start" target="type" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>
+
