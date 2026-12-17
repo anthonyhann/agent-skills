@@ -4,6 +4,8 @@
 
 > ⚠️ **`repo/` 不在版本控制内**（内嵌独立 git 仓库入库会退化为 submodule gitlink，克隆后目录为空）。新环境需按 `ground-truth.json` 的 `cases` 自行重建：`git init` 后先提交 base 干净基线，再依 c1~c7 顺序逐个提交种子缺陷，保证 `git log --oneline --reverse` 为 8 个提交。
 
+> 公开版本不包含基准测试用的样例仓库 `repo/`（含 8 个提交的本地仓库）。下面的步骤需要自备一个有多次提交的样例仓库，或联系维护者获取。
+
 ## 准备
 
 ```bash
