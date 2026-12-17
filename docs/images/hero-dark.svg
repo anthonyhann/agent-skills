@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="t s">
+<title id="t">agent-skills</title><desc id="s">16 个 AI Agent skill，一条命令安装</desc>
+<rect width="900" height="300" rx="24" fill="#1C1B1F"/>
+<circle cx="780" cy="30" r="180" fill="#8B97FF" opacity="0.10"/>
+<circle cx="60" cy="300" r="150" fill="#8B97FF" opacity="0.08"/>
+<text x="48" y="90" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="40" font-weight="800" fill="#F4EEE4">agent-skills</text>
+<text x="48" y="130" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="18" font-weight="600" fill="#B7ADA1">给 AI Agent 用的 16 个 skill</text>
+<text x="48" y="162" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#B7ADA1">想清需求 · 写出 PRD · 开发 · 测试 · 评审</text>
+<rect x="48" y="196" rx="12" width="330" height="42" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<text x="62" y="223" font-family="Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#8B97FF">npx skills add anthonyhann/agent-skills</text>
+<text x="48" y="274" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#B7ADA1">MIT 许可 · Python 3.9+ · 检查脚本零依赖</text>
+<rect x="412" y="17" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="31" r="3.5" fill="#8B97FF"/>
+<text x="438" y="35" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">grilling</text>
+<rect x="640" y="17" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="31" r="3.5" fill="#8B97FF"/>
+<text x="666" y="35" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">deep-thinking</text>
+<rect x="412" y="50" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="64" r="3.5" fill="#8B97FF"/>
+<text x="438" y="68" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">prd-spec</text>
+<rect x="640" y="50" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="64" r="3.5" fill="#8B97FF"/>
+<text x="666" y="68" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">story-splitting</text>
+<rect x="412" y="83" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="97" r="3.5" fill="#8B97FF"/>
+<text x="438" y="101" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">go-frame</text>
+<rect x="640" y="83" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="97" r="3.5" fill="#8B97FF"/>
+<text x="666" y="101" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">tdd</text>
+<rect x="412" y="116" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="130" r="3.5" fill="#8B97FF"/>
+<text x="438" y="134" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">rust-production</text>
+<rect x="640" y="116" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="130" r="3.5" fill="#8B97FF"/>
+<text x="666" y="134" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">unit-test-gen</text>
+<rect x="412" y="149" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="163" r="3.5" fill="#8B97FF"/>
+<text x="438" y="167" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">e2e-tester</text>
+<rect x="640" y="149" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="163" r="3.5" fill="#8B97FF"/>
+<text x="666" y="167" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">code-review</text>
+<rect x="412" y="182" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="196" r="3.5" fill="#8B97FF"/>
+<text x="438" y="200" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">bug-triage</text>
+<rect x="640" y="182" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="196" r="3.5" fill="#8B97FF"/>
+<text x="666" y="200" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">skill-creator</text>
+<rect x="412" y="215" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="229" r="3.5" fill="#8B97FF"/>
+<text x="438" y="233" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">skill-pipeline</text>
+<rect x="640" y="215" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="229" r="3.5" fill="#8B97FF"/>
+<text x="666" y="233" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">skill-linter</text>
+<rect x="412" y="248" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="427" cy="262" r="3.5" fill="#8B97FF"/>
+<text x="438" y="266" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">skill-evals</text>
+<rect x="640" y="248" rx="10" width="220" height="28" fill="rgba(50,48,54,0.7)" stroke="rgba(255,255,255,0.09)"/>
+<circle cx="655" cy="262" r="3.5" fill="#8B97FF"/>
+<text x="666" y="266" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4EEE4">security-guard</text>
+</svg>

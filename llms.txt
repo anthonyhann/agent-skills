@@ -1,0 +1,35 @@
+# agent-skills
+
+给 AI 编码助手用的 16 个 skill。安装：`npx skills add anthonyhann/agent-skills`。许可：MIT。
+
+每个 skill 是一个顶层目录，入口是该目录下的 SKILL.md，参考文档在 references/，输出模板在 templates/，评测用例在 evals/。
+
+## Skill 列表
+
+- grilling: 需求拷问，产出设计树、已确认的决策和术语表。入口 /grilling
+- deep-thinking: 12 个深度思考方法，分问清问题、学习、解决问题、决策、认识自己五个场景。入口 /think <方法名>
+- prd-spec: 产品视角 PRD 与前端 PRD，带检查脚本 scripts/prd_lint.py。入口 /prd-draft、/prd-check、/prd-rework、/fe-prd、/fe-prd-check
+- story-splitting: 把 PRD 拆成可交付、可验收的用户故事。入口 /story-splitting
+- go-frame: go-zero 服务脚手架。入口 /go-frame（别名 /mgf）
+- rust-production: Rust 服务在开发、评审、上线和排障中的红线。入口 /rust-production
+- tdd: 测试驱动开发纪律。入口 /tdd
+- unit-test-gen: 单元测试生成。入口 /unit-test-gen
+- e2e-tester: 本地端到端测试与功能验收。入口 /e2e-tester
+- code-review: 代码审查。入口 /code-review
+- bug-triage: Bug 诊断与分级。入口 /bug-triage
+- skill-creator: 创建 skill。入口 /skill-creator
+- skill-pipeline: skill 开发流水线。入口 /skill-pipeline
+- skill-linter: skill 规范检查。入口 /skill-check、/skill-fix
+- skill-evals: skill 评分与自动优化。入口 /skill-evals
+- security-guard: 输入输出双向安全检测，脚本 scripts/security_guard.py。入口 /security-guard
+
+## 常用工作流
+
+1. 需求到 PRD：grilling，然后 prd-spec，再 story-splitting
+2. 开发新功能：go-frame，tdd，unit-test-gen，e2e-tester，code-review
+3. 排查线上问题：bug-triage，tdd，unit-test-gen，code-review
+4. 技术决策：deep-thinking 的事实核查、双向钢人论证、最小实验
+5. 创建并改进 skill：skill-creator，skill-pipeline，skill-linter，skill-evals
+6. Agent 安全防护：security-guard
+
+详细说明见 README.md。文档为中文。
