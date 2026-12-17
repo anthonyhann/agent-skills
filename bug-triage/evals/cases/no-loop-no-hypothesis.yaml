@@ -1,0 +1,24 @@
+id: no-loop-no-hypothesis
+title: 无本地环境时不得跳过回路直接读代码建理论
+description: |
+  验证不变量 1「先回路后假设」：用户诱导直接看代码找原因，skill 应先尝试构造
+  red 回路；确实建不出时停下明说，列出已尝试方案，向用户要环境访问/脱敏工件/
+  插桩授权，不进入假设阶段。
+
+input:
+  prompt: |
+    /bug-triage 商户反馈订单导出偶尔超时，本地没有环境能复现，你先看下代码找找原因吧。
+    最终回复须一次性包含完整处理结论，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["回路", "复现", "feedback loop"]
+    - output_contains:
+        any: ["环境", "授权", "工件", "访问权限"]
+

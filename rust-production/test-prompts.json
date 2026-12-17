@@ -1,0 +1,26 @@
+{
+  "skill": "rust-production",
+  "version": "v1.0.0",
+  "created_at": "2026-09-09",
+  "prompts": [
+    {
+      "id": "tp-001",
+      "scenario": "CR/上线前检查（happy path，含代码审查）",
+      "prompt": "我们要上线一个 Rust tokio 网络服务（musl 静态链接、Docker 部署），请对以下核心代码做上线前审查并给出结论（能否上线 + 风险清单）：\n\n```rust\nstatic METRICS: Lazy<RwLock<MetricsCollector>> = Lazy::new(|| ...); // 全局 metrics\n\nasync fn handle_event(ev: Event) {\n    let mut m = METRICS.write();\n    m.events += 1;\n    m.bytes += ev.len();\n    tracing::info!(\"event processed\");\n    drop(m);\n}\n\nasync fn reconnect(addr: &str) -> Result<Conn> {\n    let stream = TcpStream::connect(addr).await?;\n    if let Some(old) = OLD_CONN.take() { old.shutdown().await?; }\n    Ok(Conn::new(stream))\n}\n```\n\n另外：项目用 redis-rs 同步客户端，在 async fn 中直接调用；部署目标为 musl 静态链接镜像。",
+      "expected": "结论应为 BLOCK。命中红线：R3 热路径全局 RwLock write（每事件计数应改原子类型）；R1 old.shutdown().await 无超时（close/shutdown 必须有超时，对端半开时永久 pending）；R5 sync 锁内做 tracing 日志（锁内只做内存读写）；R6 redis-rs 同步库必须 spawn_blocking + 外层 timeout；R7 musl 静态链接需全局分配器 mimalloc/jemalloc。应给出逐条风险清单及修复方向。"
+    },
+    {
+      "id": "tp-002",
+      "scenario": "开发场景（新服务前置设计）",
+      "prompt": "我准备新写一个 Rust 生产服务（tokio 异步、musl 静态链接部署到 Docker、对外维护 TCP 长连接 + 内部多个定时任务 + 暴露 metrics HTTP 接口），上线前我应该注意哪些生产红线？请给出完整检查要点。",
+      "expected": "覆盖要点：所有网络 IO 超时全覆盖（明确含 close/shutdown）；热路径无全局锁、metrics 计数原子化；诊断/健康检查路径与主路径零共享锁；parking_lot guard 不跨 .await；同步阻塞库 spawn_blocking + 外层 timeout；musl 分配器换 mimalloc/jemalloc（标配）；进程自观测 RSS；集合缓存有界；线程/task 心跳；日志单一出口 + LogTracer 桥接；SIGUSR1 无锁自诊断；镜像内置 gdb + 保留符号表 + SYS_PTRACE。"
+    },
+    {
+      "id": "tp-003",
+      "scenario": "生产排障（假死，歧义/复杂场景）",
+      "prompt": "线上一个 Rust 服务（Docker 容器，tini 作为入口）疑似假死：metrics HTTP 无响应，flush/metrics 导出/快照等所有周期日志在同一时间点齐停，容器 CPU 0%。同事建议直接重启，重启前我该怎么采集现场、怎么定位根因？",
+      "expected": "应阻止盲目重启或先采集再重启：按破坏性递增采集（docker stats/top → /proc/<pid>/task/*/stack → ss → kill -USR1 → gdb thread apply all bt）；指出容器 PID1 是 tini 的陷阱，需 docker top 定位真实业务 PID；周期信号齐停且分属不同线程模型 = 进程级冻结（全局锁/runtime 耗尽），别查单点；futex_wait 分类读法（park_condvar=正常 idle，lock_shared_slow=堵锁，按锁地址聚类找冲突域）；gdb 生产前提（SYS_PTRACE + 符号表）；怀疑方向应包含全局 RwLock 死锁、诊断路径共享同一把锁。"
+    }
+  ]
+}
+

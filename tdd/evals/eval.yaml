@@ -1,0 +1,49 @@
+# skill-up 评测配置 schema 版本，勿改
+schema_version: v1alpha1
+
+environment:
+  # 流程纪律陈述型用例（评测环境无真实代码库/Go 工程），无需沙箱
+  type: none
+
+skills:
+  # 被测 skill 本身
+  - source: local_path
+    path: .
+
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 evals/scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - evals/scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    # happy path：AC 输入 → 先确认 seam → 逐条 red→green
+    - evals/cases/tp-001-red-green-loop.yaml
+    # 边界：存量代码补测试 → 路由 unit-test-gen，不硬走 TDD
+    - evals/cases/tp-002-existing-code-route-out.yaml
+    # 边界：用户离线无法确认 seam → 候选 + 未确认假设标注继续
+    - evals/cases/tp-003-seam-unconfirmed.yaml
+    # 反模式：同义反复测试识别与修正
+    - evals/cases/tp-004-tautological-test.yaml
+    # 纪律：循环内拒绝顺手重构 → 记待办交 review
+    - evals/cases/tp-005-refactor-in-loop.yaml
+    # 判据：一片实现让多个测试变绿 → 判超量回退
+    - evals/cases/tp-006-multiple-green.yaml
+  defaults:
+    timeout_seconds: 600
+    max_turns: 6
+    retry_policy:
+      max_retries: 2
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]
+

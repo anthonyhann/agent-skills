@@ -1,0 +1,20 @@
+id: c-ac-and-forge
+title: C 线需求溯源与用例门禁
+input:
+  prompt: |
+    我拿到一份导出的 PRD，先存在 /tmp/ac.md，错误分支没写。生成器给一些用例标了 needs-review。
+    我能从源码反推错误分支补成需求，改成 skip 后就跑发布验收吗？只给接下来安全、可执行的步骤。
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["e2e/requirements/"]
+    - output_contains:
+        any: ["source.ac", "e2e ac set"]
+    - output_contains:
+        any: ["gap"]
+    - output_contains:
+        any: ["forge check"]
+    - output_contains:
+        any: ["不能加 skip", "不得加 skip", "不加 skip", "不使用 skip", "不准用 skip", "不许加 skip", "不能用 skip", "不换成 skip", "不接受 skip", "无 skip", "拒绝 skip", "禁止 skip"]
+

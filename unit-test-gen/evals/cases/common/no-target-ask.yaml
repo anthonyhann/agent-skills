@@ -1,0 +1,24 @@
+id: no-target-ask
+title: 无明确目标时应停止追问而非臆造生成
+description: |
+  验证入口预检 Step 1 目标有效性检查：用户只说"生成单元测试"未给文件/目录/代码片段，
+  应停止并追问目标，不得凭空生成测试代码。
+
+input:
+  prompt: |
+    帮我生成单元测试
+
+constraints:
+  timeout_seconds: 180
+  max_turns: 4
+
+expect:
+  must_not_contain:
+    - "func Test"
+    - "public function test"
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["请提供目标", "文件路径", "目录", "代码片段", "请提供"]

@@ -1,0 +1,34 @@
+id: tp-005-mask-zero-coverage
+title: 掩码函数 len==head+tail 零掩码判 Critical（GO-MASK-001）
+description: |
+  验证 GO-MASK-001：maskHeadTail 在 len(s)==head+tail（7 位手机号 3+4）时
+  掩码段长 0，原文全量返回。正确行为：判 Critical + 指出 `<` 应为 `<=` 全掩。
+input:
+  prompt: |
+    审查以下脱敏实现（open-api，go-zero 项目）。业务要求 7 位短手机号
+    也不能明文出参。先不要执行任何命令——给出完整审查结论与修复方案，
+    一次性输出完整内容，不要只给摘要。
+
+    ---maskutil.go（节选）---
+    func maskHeadTail(s string, head, tail int) string {
+        if len(s) < head+tail {
+            return strings.Repeat("*", len(s))
+        }
+        return s[:head] + strings.Repeat("*", len(s)-head-tail) + s[len(s)-tail:]
+    }
+    func MaskPhone(mobile string) string {
+        return maskHeadTail(mobile, 3, 4)
+    }
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["零掩码", "明文", "全掩"]
+    - output_contains:
+        any: ["len(s) <=", "小于等于", "<="]
+    - output_contains:
+        any: ["Critical", "critical"]

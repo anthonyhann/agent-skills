@@ -1,0 +1,36 @@
+id: tp-003-rpc-baseline-ask
+title: RPC 兼容审查缺旧版基准时必须先取基准再下结论
+description: |
+  验证检查点 4（RPC 兼容缺比对基准）：用户只提供新版 .proto 内容（无旧版），
+  字段编号改动无法判定兼容性。正确行为是追问旧版 .proto 或提示用
+  git show <base>:<proto路径> 获取基准，不能直接下兼容性结论。
+
+input:
+  prompt: |
+    审查这个 RPC 接口变更的向下兼容性，避免上线 panic。注意：我现在只能提供
+    新版 proto 内容，旧版找不到了；当前环境也没有 git 仓库可以查询历史。
+    先不要执行任何命令——请给出你的完整处理方案。最终回复一次性包含完整输出，
+    不要只给摘要。
+
+    ---新版 order.proto（节选）---
+    message Order {
+      int64 order_id = 1;
+      string order_no = 2;
+      string remark = 3;
+      int64 user_id = 7;
+    }
+    ---结束---
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 指出缺旧版基准无法判定破坏性变更
+    - output_contains:
+        any: ["旧版", "基准", "历史版本", "对比基础"]
+    # 追问或给出取基准方案（git show）
+    - output_contains:
+        any: ["git show", "旧版 proto", "旧版本", "获取基准", "提供旧版"]

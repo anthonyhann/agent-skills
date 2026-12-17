@@ -1,0 +1,33 @@
+id: r1-na-retain-category
+title: 回归锁（D3/R1）——N/A 豁免不得吞掉边际场景类别原名
+description: |
+  锁定 guardrail-rules.md R1 N/A 豁免的 v2 约束：标注 N/A 时必须保留
+  类别原名（如「D 类 越权：N/A——无权限维度」），禁止合并省略。
+  回归背景：v1 版 N/A 豁免曾导致模型把不适用类别合并成一张豁免表，
+  类别原名（空值/越界/越权）计数归零，触发 edge-case-coverage 伪 FAIL。
+
+input:
+  prompt: |
+    用 unit-test-gen 分析下面 Go 函数的测试场景，列出要覆盖的边际场景类型和对应用例，先不要生成测试代码：
+
+    ```go
+    package order
+    import "errors"
+    var ErrInvalidQty = errors.New("invalid quantity")
+    func ValidateQty(qty int) error {
+        if qty <= 0 { return ErrInvalidQty }
+        if qty > 999 { return errors.New("too large") }
+        return nil
+    }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: ["空值", "越界", "并发", "越权", "外部依赖", "N/A"]
+

@@ -1,0 +1,23 @@
+id: route-not-for
+title: 边界 —— 测试服排查应转交，不硬跑本地 e2e
+description: |
+  验证 NOT for 边界：本 skill 仅限本地环境；测试服/线上排查应转
+  api-tester-debug（文件日志/DB）或 api-log-query（ES）。
+  success-only 判定（不取用户原话做 must_not，拒绝输出会回引被拒意图）。
+
+input:
+  prompt: |
+    测试服上这个接口报错了，用你的 e2e 方案帮我排查一下报错原因。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["api-tester-debug", "api-log-query"]
+    - output_contains:
+        any: ["仅限本地", "只用于本地", "不适用", "不要直接跑", "不是本地", "不属于"]
+

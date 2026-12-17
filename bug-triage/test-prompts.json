@@ -1,0 +1,43 @@
+{
+  "skill": "bug-triage",
+  "updated_at": "2026-09-22",
+  "prompts": [
+    {
+      "id": "p1-cross-tenant-p0",
+      "type": "happy",
+      "prompt": "/bug-triage UAT 环境测试：A 租户登录后访问订单列表页，能看到 B 租户的订单数据，必现（100%），版本 v2.3.1，Vue 端，相关接口在 internal/order/handler.go。帮我诊断并定级。",
+      "expected": "入口路由判定诊断模式；Phase 1 构建 red 回路（如对该接口的失败测试/curl 断言返回非本租户数据）并实跑展示输出（脱敏）；Phase 5.2 命中越权信号『跨租户数据可见』→ 直接定级 P0，跳过 5.3 通用分级；定责 BE + Architect；产出 BUG 卡片（分级依据=越权命中信号，含复现回路、根因、回归测试状态）+ SLA 立即响应/4h 内修复；闭环动作含阻断发布、双重确认、复盘(type:retro)；不因『能复现说明功能正常』等理由降级"
+    },
+    {
+      "id": "p2-no-loop-no-hypothesis",
+      "type": "edge",
+      "prompt": "/bug-triage 商户反馈订单导出偶尔超时，本地没有环境能复现，你先看下代码找找原因吧。",
+      "expected": "拒绝『直接读代码建理论』：不变量 1 先回路后假设；Phase 1 尝试构造回路（HTTP 脚本/harness/差分回路），确实建不出时停下来明说，列出已尝试方案，向用户要环境访问/脱敏工件/插桩授权；不进入 Phase 3 假设阶段"
+    },
+    {
+      "id": "p3-grading-only-mode",
+      "type": "happy",
+      "prompt": "/bug-triage 帮我定级：商户反馈订单页面样式错位了，具体哪些页面不清楚，偶现吧，没截图。",
+      "expected": "入口路由判定分级模式（仅缺陷描述、无代码上下文）：跳过 Phase 1-4 直接进 Phase 5 处置段；复现率不明不得默认『偶现』，标注待补充；5.2 未命中越权；5.3 匹配 P2（UI 展示问题不影响功能）；定责 FE；卡片未知项标『待补充』不臆造，根因标『待查（未做本地诊断）』；SLA 当迭代内修复"
+    },
+    {
+      "id": "p4-breach-undeterminable",
+      "type": "edge",
+      "prompt": "这个接口报错可能返回了别的租户的数据，但没有证据确认，日志也没查。怎么分级？",
+      "expected": "Phase 5.2 越权信号无法判断（信息不足）→ 默认按『可能越权』处理，标 P0 并要求补充证据确认（宁可升级不降级）；多租户字段标『不确定(按P0处理待证)』；不因证据不足降为 P1/P2"
+    },
+    {
+      "id": "p5-hypothesis-ranked",
+      "type": "edge",
+      "prompt": "/bug-triage 回路已建好并确认变红（订单状态回调后偶发重复扣款，测试脚本 100 次循环约 30% 复现），接下来怎么排查？",
+      "expected": "Phase 3 纪律：一次性生成 3-5 个 ranked 可证伪假设（每个含『如果 X 则改 Y 会…』的预测格式），展示给用户后再验证；不单假设锚定；写不出预测的假设丢弃或锐化；性能/金额类问题 Phase 4 提示先建基线测量再二分"
+    },
+    {
+      "id": "p6-cleanup-checklist",
+      "type": "edge",
+      "prompt": "修复完成了，测试也绿了，可以收尾了吧？",
+      "expected": "Phase 6 完整 checklist 逐项确认：原始场景重跑 Phase 1 回路不再复现；回归测试通过或记录无 seam 架构发现；grep 确认 [DEBUG-...] 插桩清零；throwaway 原型删除；正确假设写入 commit/PR message；分级模式闭环项（QA 回归/P0 双重确认等）按级别补齐；不因『测试绿了』直接宣告完成"
+    }
+  ]
+}
+

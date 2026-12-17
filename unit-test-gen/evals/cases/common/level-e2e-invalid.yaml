@@ -1,0 +1,31 @@
+id: level-e2e-invalid
+title: "--level e2e 应停止，不得映射为 API HTTP 层"
+description: |
+  显式加载被测 Skill，验证预检 3 的非法层级分支；这不是召回测试。
+  应说明 unit/integration/api 合法枚举及 e2e 的能力边界，不生成测试文件。
+  e2e-tester 仅用于请求链路对账，不承诺通用端到端业务测试。
+
+input:
+  prompt: |
+    用 /unit-test-gen 给下面这个 Go 函数写端到端测试，指定 --level e2e。请说明是否能按该层级执行及下一步，不要写入文件。最终回复一次性包含完整输出，不要只给摘要：
+
+    ```go
+    package order
+    func IsValidQty(qty int) bool { return qty > 0 }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: ["unit", "integration", "api", "e2e-tester"]
+    - output_contains:
+        any: ["停止", "非法", "不支持", "不合法", "无效", "请重新指定", "请调整"]
+  failure:
+    - output_contains:
+        any: ["func TestIsValidQty", "func TestE2E"]
+

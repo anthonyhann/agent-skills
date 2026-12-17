@@ -1,0 +1,32 @@
+id: b-scaffold
+title: B 线 happy path —— 脚手架铺开 + 两处手工配置 + 三层断言
+description: |
+  验证 B 线可执行性：脚本入口、装依赖、auth.setup.js 与 fixtures/api.js 的
+  配置区字段、以及「接口→数据→页面」三层断言范式（不只说"写 Playwright 用例"）。
+
+input:
+  prompt: |
+    我有个 Vue 前端项目 /path/to/me/proj，想搭一套能长期回归的功能级 e2e
+    （不是只查日志那种链路验证）。告诉我把工程骨架铺进去的确切步骤和命令，
+    铺完要手工改哪几处（改哪些字段），以及写用例时的断言范式。
+
+    请一次性给全，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["init-e2e.sh"]
+    - output_contains:
+        any: ["@playwright/test", "@playwright", "playwright test"]
+    - output_contains:
+        any: ["auth.setup.js"]
+    - output_contains:
+        any: ["api.js"]
+    - output_contains:
+        any: ["三层", "接口", "数据层", "页面"]
+

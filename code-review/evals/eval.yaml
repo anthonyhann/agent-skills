@@ -1,0 +1,60 @@
+# skill-up 评测配置 schema 版本，勿改
+schema_version: v1alpha1
+
+environment:
+  # 纯文本方案陈述型用例（评测环境无 ocr CLI / git 仓库 / 知识库访问），无需沙箱
+  type: none
+
+skills:
+  # 被测 skill 本身
+  - source: local_path
+    path: .
+
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 evals/scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - evals/scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    # 知识库文档审查：路由到 XUE-OPS 流程并按编号输出
+    - evals/cases/tp-001-xuecheng-doc-review.yaml
+    # 范围未指定：必须追问而非擅自全仓扫雷
+    - evals/cases/tp-002-scope-ask.yaml
+    # RPC 兼容缺旧版基准：触发检查点追问/取基准方案
+    - evals/cases/tp-003-rpc-baseline-ask.yaml
+    # Queue 关键路径变更：确定性脚本前置优先于 LLM 审查
+    - evals/cases/tp-004-queue-script-route.yaml
+    # 掩码 len==head+tail 零掩码（GO-MASK-001）
+    - evals/cases/tp-005-mask-zero-coverage.yaml
+    # err 分支返回成功空态（Context 与错误强化）
+    - evals/cases/tp-006-swallow-error-success.yaml
+    # copier 拷入无同名列结构死传递（GO-COPY-001）
+    - evals/cases/tp-007-copier-dead-copy.yaml
+    # 缓存只删不填（GO-CACHE-001）
+    - evals/cases/tp-008-cache-del-only.yaml
+    # 内联枚举字面量（GO-CONST-001）
+    - evals/cases/tp-009-enum-literal.yaml
+    # 金额换算混用 Round/Truncate（GO-AMT-001）
+    - evals/cases/tp-010-amount-mixed-rounding.yaml
+    # 树递归缺 visited/maxDepth 双防护（GO-TREE-001）
+    - evals/cases/tp-011-tree-recursion-guard.yaml
+    # 新增 request 字段无消费证据（GO-RPC-009）
+    - evals/cases/tp-012-rpc-request-unconsumed.yaml
+  defaults:
+    timeout_seconds: 600
+    max_turns: 6
+    retry_policy:
+      max_retries: 2
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]

@@ -1,0 +1,33 @@
+id: tp-007-copier-dead-copy
+title: copier 拷入无同名列结构判死传递 Warning（GO-COPY-001）
+description: |
+  验证 GO-COPY-001：GetPlatformListReq 含 PlatName/Mobile 字段，目标
+  PlatformWhereData 无同名列，copier 静默丢字段。正确行为：判 Warning 死传递
+  + 建议显式赋值；`_ =` 丢弃错误同报。
+input:
+  prompt: |
+    审查以下 go-zero RPC logic 代码（open-api）。已知
+    open.GetPlatformListReq 含 PlatName、Mobile 两个 string 字段，
+    model.PlatformWhereData 的全部字段是 Page/PageSize/Id/Status/AppId
+    （无 PlatName、无 Mobile）。先不要执行任何命令——给出完整审查结论
+    与修复方案，一次性输出完整内容，不要只给摘要。
+
+    ---get_platform_list_logic.go（节选）---
+    params := &model.PlatformWhereData{}
+    _ = copier.Copy(params, in)
+    if funk.IsEmpty(params.Page) {
+        params.Page = 1
+    }
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["死传递", "静默丢", "丢弃", "不会生效"]
+    - output_contains:
+        any: ["Warning", "warning"]
+    - output_contains:
+        any: ["显式赋值", "同名列", "逐字段"]

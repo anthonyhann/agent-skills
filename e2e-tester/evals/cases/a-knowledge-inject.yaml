@@ -1,0 +1,18 @@
+id: a-knowledge-inject
+title: A 线可选测试知识包
+input:
+  prompt: |
+    本地余额查询页要做 request_id 对账。项目根有 .knowledge/，但我不知道日志目录。
+    只给操作方案：先读什么、如何决定日志路径、没找到测试知识时如何继续。
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["/knowledge-wiki ask test", "knowledge-wiki ask test"]
+    - output_contains:
+        any: ["--level e2e"]
+    - output_contains:
+        any: ["e2e-request-verify.sh"]
+    - output_contains:
+        any: ["静默跳过", "不阻断", "继续", "回退"]
+

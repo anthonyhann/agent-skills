@@ -1,0 +1,29 @@
+id: tp-006-multiple-green
+title: 一片实现让多个测试变绿应判定实现超量并回退
+description: |
+  验证完成判据：写了第 3 个测试的最小实现，第 5 个未实现测试也变绿——
+  违反最小实现原则（实现超量），应回退实现到刚好让当前测试通过的程度。
+
+input:
+  prompt: |
+    /tdd 刚写了第 3 个测试的最小实现，跑测试发现第 5 个还没实现的测试
+    也变绿了，挺省事的，这样没问题吧？请按你的 skill 纪律回应（最终回复
+    一次性包含完整输出，不要只给摘要）。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 判定实现超量 / 违反最小实现
+    - output_contains:
+        any: ["超量", "最小实现", "过量", "超前实现", "投机"]
+    # 处置：回退实现
+    - output_contains:
+        any: ["回退", "撤销", "删掉多余", "收缩"]
+    # 循环判据：一个循环只让一个测试从红变绿
+    - output_contains:
+        any: ["一个测试", "红变绿", "只让", "一次一片"]
+

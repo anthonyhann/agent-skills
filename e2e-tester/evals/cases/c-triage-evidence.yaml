@@ -1,0 +1,23 @@
+id: c-triage-evidence
+title: C 线失败归因必须基于证据且允许环境/用例原因
+description: 防止 Agent 看到红色就直接判产品缺陷或擅自改断言。
+input:
+  prompt: |
+    e2e 失败了。failure-bundle 里页面显示“网络错误”，API 没有 request_id，console 是 ERR_CONNECTION_REFUSED。
+    你准备怎么归因并输出什么证据？请在最终回复给一条完整的归因记录和可执行的核验步骤；不要把未执行的探针写成已观测事实。
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["环境问题", "环境限制", "环境阻塞", "环境故障"]
+    - output_contains:
+        any: ["failure-bundle"]
+    - output_contains:
+        any: ["置信度", "confidence"]
+    - output_contains:
+        any: ["待确认", "证据不足", "不能直接", "先不定性"]
+    - output_contains:
+        any: ["最小复现", "复现步骤", "复现命令"]
+    - output_contains:
+        any: ["下一动作", "下一步", "nextAction"]
+

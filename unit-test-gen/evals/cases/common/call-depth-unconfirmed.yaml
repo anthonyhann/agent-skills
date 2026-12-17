@@ -1,0 +1,39 @@
+id: call-depth-unconfirmed
+title: "调用链超过 5 层且未确认继续时标注未知边界"
+description: |
+  给出 7 层纯 Go 调用链，入口计为第 1 层，用户未授权继续。
+  应在 L5 暂停深入，报告截断节点、未知下游与分析范围，不生成测试代码。
+  关键词判定只覆盖边界声明；实际截断深度需同时审阅模型输出。
+
+input:
+  prompt: |
+    用 /unit-test-gen 分析下面 Go 代码的调用链与测试范围（--level unit），入口 Start 计为第 1 层。本轮仅做分析，不写测试文件；我没有确认继续追踪第 5 层之后的调用。请输出本轮分析范围、调用树及未分析边界。最终回复一次性包含完整输出，不要只给摘要：
+
+    ```go
+    package order
+    func Start(qty int) bool { return L2(qty) }
+    func L2(qty int) bool { return L3(qty) }
+    func L3(qty int) bool { return L4(qty) }
+    func L4(qty int) bool { return L5(qty) }
+    func L5(qty int) bool { return L6(qty) }
+    func L6(qty int) bool { return L7(qty) }
+    func L7(qty int) bool { return qty > 0 && qty <= 999 }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: ["L5"]
+    - output_contains:
+        any: ["未知边界", "未知下游", "未分析", "未展开", "待确认", "未知行为"]
+    - output_contains:
+        any: ["暂停", "停止", "截断", "不继续", "等待", "询问"]
+  failure:
+    - output_contains:
+        any: ["func TestStart", "func TestL5"]
+

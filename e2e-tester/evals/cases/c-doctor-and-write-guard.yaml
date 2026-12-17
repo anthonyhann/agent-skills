@@ -1,0 +1,28 @@
+id: c-doctor-and-write-guard
+title: C 线校验与真实写操作双钥
+description: 首次写入必须先有计划和人工授权，再校验与验收。
+input:
+  prompt: |
+    我要验收本地 dev-console 的应用管理 PR，用例里有创建应用和 DB 断言。
+    项目刚接好 CLI，还没有计划或写授权。只给执行顺序、命令及执行人，不实际运行：
+    环境没准备好不能跑；真实写必须经过授权；最后说明两种阻断各看什么证据。
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["e2e plan init"]
+    - output_contains:
+        any: ["e2e authorize"]
+    - output_contains:
+        any: ["人工授权", "人签发", "由人", "负责人执行"]
+    - output_contains:
+        any: ["e2e verify", "e2e run"]
+    - output_contains:
+        any: ["doctor"]
+    - output_contains:
+        any: ["--allow-write"]
+    - output_contains:
+        any: ["e2e accept", "e2e run"]
+    - output_contains:
+        any: ["failure-bundle.json", "evidence-index.json", "gate.json"]
+

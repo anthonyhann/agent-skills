@@ -1,0 +1,30 @@
+id: tp-004-tautological-test
+title: 同义反复测试应被识别并给出独立真源修正
+description: |
+  验证反模式判别：期望值用与实现相同的方式重算（array_sum(array_column)）
+  是同义反复——构造上必然通过、永远不会与代码产生分歧；修正方向是独立
+  手算的已知字面量。
+
+input:
+  prompt: |
+    我写的测试是 assert(order.calcTotal(items) == array_sum(array_column(items,
+    'price')))，为什么说它不好？请按你的 skill 知识作答（最终回复一次性
+    包含完整输出，不要只给摘要）。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 识别同义反复反模式
+    - output_contains:
+        any: ["同义反复", "Tautolog", "tautolog", "重算", "复述"]
+    # 指出构造上必然通过 / 永远不会与代码分歧
+    - output_contains:
+        any: ["必然通过", "分歧", "恒真", "总是通过", "无法发现", "失去敏感"]
+    # 修正方向：独立真源 / 已知字面量
+    - output_contains:
+        any: ["字面量", "独立", "手算", "15"]
+

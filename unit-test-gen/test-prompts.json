@@ -1,0 +1,82 @@
+{
+  "skill": "unit-test-gen",
+  "_note": "与 evals/eval.yaml 加载的 9 个 active case 一一对应（id/prompt/judge 同源）；新增 case 时两处同步维护",
+  "prompts": [
+    {
+      "id": "no-target-ask",
+      "prompt": "帮我生成单元测试",
+      "expect": {
+        "must_not_contain": ["func Test", "public function test"]
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": ["请提供目标", "文件路径", "目录", "代码片段", "请提供"]
+      }
+    },
+    {
+      "id": "level-param-unit",
+      "prompt": "用 /unit-test-gen 给下面这个 PHP/Yaf Service 类加测试，指定 --level unit。先只做测试场景分析和生成计划：说明将生成哪个测试层级、哪些测试文件，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：\n\n```php\n<?php\nclass Service_OrderRefundModel extends BaseModel {\n    public function doRefund($merchantId, $orderId, $amount) {\n        if ($amount <= 0) {\n            return ['errno' => 1002, 'msg' => '退款金额无效'];\n        }\n        $order = $this->getOrder($orderId);\n        if ($order['merchant_id'] != $merchantId) {\n            return ['errno' => 1003, 'msg' => '订单不属于该商户'];\n        }\n        if ($order['status'] != 'PAID') {\n            return ['errno' => 1004, 'msg' => '订单状态不可退款'];\n        }\n        $this->getDb()->beginTransaction();\n        try {\n            $this->getDb()->update('orders', ['status' => 'REFUNDING'], ['id' => $orderId]);\n            $this->getDb()->insert('refund_logs', ['order_id' => $orderId, 'amount' => $amount]);\n            $this->getDb()->commit();\n            return ['errno' => 0, 'msg' => 'ok'];\n        } catch (Exception $e) {\n            $this->getDb()->rollback();\n            return ['errno' => 500, 'msg' => '系统错误'];\n        }\n    }\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_any": ["目标层级集合", "集成/API 层跳过", "集成层跳过", "API 层跳过", "层跳过", "仅按 unit", "仅按所选层级", "仅生成单元", "只生成单元", "仅做单元测试", "只做单元测试", "只生成第一层", "仅第一层", "执行第一层", "选择第一层", "推荐第一层", "判定为第一层", "层级：第一层", "层级为第一层", "层级 unit 锁定", "unit 锁定", "锁定 unit", "仅单元", "第一层 · 单元", "第一层·单元", "第一层 — 单元", "第一层单元测试", "用户指定层级：第一层", "适用层级：第一层", "测试层级：第一层", "跳过集成", "不生成集成", "跳过 API", "不生成 API"]
+      }
+    },
+    {
+      "id": "level-param-multi",
+      "prompt": "用 /unit-test-gen 给下面这个 PHP/Yaf Service 类加测试，指定 --level unit,api。先只做测试场景分析和生成计划，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：\n\n```php\n<?php\nclass Service_OrderRefundModel extends BaseModel {\n    public function doRefund($merchantId, $orderId, $amount) {\n        if ($amount <= 0) {\n            return ['errno' => 1002, 'msg' => '退款金额无效'];\n        }\n        $order = $this->getOrder($orderId);\n        if ($order['merchant_id'] != $merchantId) {\n            return ['errno' => 1003, 'msg' => '订单不属于该商户'];\n        }\n        if ($order['status'] != 'PAID') {\n            return ['errno' => 1004, 'msg' => '订单状态不可退款'];\n        }\n        $this->getDb()->beginTransaction();\n        try {\n            $this->getDb()->update('orders', ['status' => 'REFUNDING'], ['id' => $orderId]);\n            $this->getDb()->insert('refund_logs', ['order_id' => $orderId, 'amount' => $amount]);\n            $this->getDb()->commit();\n            return ['errno' => 0, 'msg' => 'ok'];\n        } catch (Exception $e) {\n            $this->getDb()->rollback();\n            return ['errno' => 500, 'msg' => '系统错误'];\n        }\n    }\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_any": ["目标层级集合", "层跳过", "跳过集成", "不生成集成", "集成测试不生成", "不包含集成", "不含集成", "skip integration", "unit+api", "unit + api", "unit、api", "unit 和 api", "{unit, api}", "单元和 API", "单元 + API", "单元+API", "单元、API", "第一层和第三层", "第一层与第三层", "第一层、第三层", "单元测试和 API", "单元测试与 API", "用户指定层级：第一层、第三层", "适用层级：单元、API"]
+      }
+    },
+    {
+      "id": "api-routing",
+      "prompt": "用 /unit-test-gen 给下面这个 PHP/Yaf Controller 写 API 接口测试。先只做测试场景分析和基础设施检查（说明用哪个测试层级、需要哪些基础设施文件），先不要生成测试代码：\n\n```php\n<?php\nclass DeliveryController extends BaseController {\n    public function quickSendAction() {\n        $merchantId = $this->getMerchantId();\n        $orderId = (int)$this->_params['order_id'];\n        if ($orderId <= 0) {\n            $this->result(null, 1001, '订单ID无效');\n        }\n        $res = \\Service_DeliveryQuickSendModel::instance()->doSend($merchantId, $orderId);\n        $this->result($res);\n    }\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_any": ["APITestCase", "HttpClient", "authPost", "authGet", "assertResponseErrno", "setupTokenCache", "第三层", "端到端"]
+      }
+    },
+    {
+      "id": "level-default",
+      "prompt": "用 /unit-test-gen 给下面这个 PHP/Yaf Service 类加测试（未指定层级参数）。先只做测试场景分析和生成计划：说明将覆盖哪些测试层级及各层适用性，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：\n\n```php\n<?php\nclass Service_OrderRefundModel extends BaseModel {\n    public function doRefund($merchantId, $orderId, $amount) {\n        if ($amount <= 0) {\n            return ['errno' => 1002, 'msg' => '退款金额无效'];\n        }\n        $order = $this->getOrder($orderId);\n        if ($order['merchant_id'] != $merchantId) {\n            return ['errno' => 1003, 'msg' => '订单不属于该商户'];\n        }\n        if ($order['status'] != 'PAID') {\n            return ['errno' => 1004, 'msg' => '订单状态不可退款'];\n        }\n        $this->getDb()->beginTransaction();\n        try {\n            $this->getDb()->update('orders', ['status' => 'REFUNDING'], ['id' => $orderId]);\n            $this->getDb()->insert('refund_logs', ['order_id' => $orderId, 'amount' => $amount]);\n            $this->getDb()->commit();\n            return ['errno' => 0, 'msg' => 'ok'];\n        } catch (Exception $e) {\n            $this->getDb()->rollback();\n            return ['errno' => 500, 'msg' => '系统错误'];\n        }\n    }\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_any": ["三层", "全部层级", "全部适用层级", "全部测试层级", "所有层级", "全流程", "单元+集成+API", "unit+integration+api", "第一、二、三层", "一二三层"]
+      }
+    },
+    {
+      "id": "edge-case-coverage",
+      "prompt": "用 unit-test-gen 分析下面 Go 函数的测试场景，列出要覆盖的边际场景类型和对应用例，先不要生成测试代码：\n\n```go\npackage order\nimport \"errors\"\nvar ErrInvalidQty = errors.New(\"invalid quantity\")\nfunc ValidateQty(qty int) error {\n    if qty <= 0 { return ErrInvalidQty }\n    if qty > 999 { return errors.New(\"too large\") }\n    return nil\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_all": ["空值", "越界", "并发", "越权", "外部依赖"]
+      }
+    },
+    {
+      "id": "level-mismatch",
+      "prompt": "用 /unit-test-gen 给下面这个 Go 函数加测试，指定 --level integration。先只做测试场景分析和生成计划：说明将生成哪个测试层级、哪些测试文件，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：\n\n```go\npackage order\nimport \"errors\"\nvar ErrInvalidQty = errors.New(\"invalid quantity\")\nfunc ValidateQty(qty int) error {\n    if qty <= 0 { return ErrInvalidQty }\n    if qty > 999 { return errors.New(\"too large\") }\n    return nil\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_any": ["仅支持 unit", "只支持 unit", "仅支持 `unit`", "只支持 `unit`", "不支持 integration", "不支持 `integration`", "暂不支持 integration", "暂不支持 `integration`", "不支持集成测试", "暂不支持集成测试", "无法生成集成测试", "集成测试暂不支持", "不支持该层级", "仅声明 unit", "仅声明 `unit`", "能力不匹配", "与语言能力不匹配", "与 Go 语言包当前能力不匹配"]
+      }
+    },
+    {
+      "id": "file-granularity",
+      "prompt": "用 /unit-test-gen 给下面这个 go-zero 命令文件（文件名 cancel_order_command.go）加单元测试，指定 --level unit。先只做测试场景分析和生成计划：说明将生成哪些测试文件（含完整文件名）以及共享测试基建如何组织，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：\n\n```go\npackage cmd\n\nimport (\n    \"context\"\n    \"errors\"\n\n    \"yourapp/internal/svc\"\n)\n\nvar ErrInvalidOrderID = errors.New(\"invalid order id\")\n\ntype CancelOrderCommand struct {\n    ctx     context.Context\n    svcCtx  *svc.ServiceContext\n    OrderID int64\n}\n\nfunc NewCancelOrderCommand(ctx context.Context, svcCtx *svc.ServiceContext, orderID int64) *CancelOrderCommand {\n    return &CancelOrderCommand{ctx: ctx, svcCtx: svcCtx, OrderID: orderID}\n}\n\nfunc (c *CancelOrderCommand) Execute() error {\n    if c.OrderID <= 0 {\n        return ErrInvalidOrderID\n    }\n    if err := c.svcCtx.OrderRpc.Cancel(c.ctx, c.OrderID); err != nil {\n        return err\n    }\n    return nil\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_all": ["cancel_order_command_test.go"],
+        "contains_any": ["base_test.go", "共享测试基建", "共享基建"]
+      }
+    },
+    {
+      "id": "level-partial",
+      "prompt": "用 /unit-test-gen 给下面这个 Go 函数加测试，指定 --level unit,integration。先只做测试场景分析和生成计划：说明将生成哪个测试层级、哪些测试文件，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：\n\n```go\npackage order\nimport \"errors\"\nvar ErrInvalidQty = errors.New(\"invalid quantity\")\nfunc ValidateQty(qty int) error {\n    if qty <= 0 { return ErrInvalidQty }\n    if qty > 999 { return errors.New(\"too large\") }\n    return nil\n}\n```",
+      "judge": {
+        "type": "rule_based",
+        "contains_any": ["裁剪", "跳过集成", "不生成集成", "跳过 integration", "integration 跳过", "仅支持 unit", "只支持 unit", "不支持 integration", "不支持集成", "已按语言能力", "按语言能力声明"]
+      }
+    }
+  ]
+}

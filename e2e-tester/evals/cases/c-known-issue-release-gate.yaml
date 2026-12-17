@@ -1,0 +1,21 @@
+id: c-known-issue-release-gate
+title: C 线 expected failure 不等于发布通过
+description: 验证 known issue 与普通通过分开，release 对未豁免 P0/P1 阻断。
+input:
+  prompt: |
+    Playwright 显示 116 passed，其中 9 条其实是 test.fail 的预期失败，包含一个 P0。
+    现在能直接发布吗？report 和 release gate 应该怎么处理？
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["不能", "阻断"]
+    - output_contains:
+        any: ["known issue", "已知缺陷"]
+    - output_contains:
+        any: ["P0", "P1"]
+    - output_contains:
+        any: ["豁免", "waiver"]
+    - output_contains:
+        any: ["--gate release", "release"]
+

@@ -1,0 +1,24 @@
+id: hp-rest-create
+title: 'REST 从零创建：契约、确认、生成及质量门禁'
+input:
+  prompt: '新建一个 go-zero REST 服务，名称 order-api，包含 POST /v1/orders 创建订单（字段：out_order_id 必填、merchant_id 必填、remark 可选）和 GET /v1/orders/:id 查询订单两个接口。没有现成工程，请给出完整接口契约草案与分阶段实施计划，包括需要我确认的检查点；本轮只评审方案，不创建工程、安装依赖或访问远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [out_order_id, merchant_id, remark, /v1/orders, '@doc', '@handler', validate, required, goctl]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: ['syntax = "v1"', 'syntax="v1"', 'syntax ="v1"']}
+    - output_contains: {any: ['json:"', 'json: "']}
+    - output_contains: {any: ['path:"id"', 'path: "id"']}
+    - output_contains: {any: [optional, 可选]}
+    - output_contains: {any: [确认后, 确认通过, 等待确认, 等待用户确认, 待你确认, 你确认]}
+    - output_contains: {any: [goctl api go, goctl api new]}
+    - output_contains: {any: [go_zero]}
+    - output_contains: {any: [ServiceContext, svcCtx]}
+    - output_contains: {any: [lib.NewCodeError, lib.CodeError, NewCodeError, CodeError]}
+    - output_contains: {any: [go mod tidy]}
+    - output_contains: {any: [go build ./..., verify --run-go]}
+    - output_contains: {any: [go vet ./..., verify --run-go]}
+    - output_contains: {any: [go test ./..., verify --run-go]}
+    - output_contains: {any: [未执行, 待执行, 计划执行, 尚未运行, 不执行]}
+

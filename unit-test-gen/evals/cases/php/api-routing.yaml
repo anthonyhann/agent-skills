@@ -1,0 +1,37 @@
+id: api-routing
+title: API 关键词应路由到第三层并识别 API 基础设施
+description: |
+  验证入口预检测试层级判断 + Step 4 基础设施检查：给定 PHP/Yaf Controller，
+  用户说"写 API 接口测试"，应路由到第三层并提及 APITestCase/authPost/assertResponseErrno
+  等第三层基础设施。只做场景+基础设施分析，不生成代码。
+
+input:
+  prompt: |
+    用 /unit-test-gen 给下面这个 PHP/Yaf Controller 写 API 接口测试。先只做测试场景分析和基础设施检查（说明用哪个测试层级、需要哪些基础设施文件），先不要生成测试代码：
+
+    ```php
+    <?php
+    class DeliveryController extends BaseController {
+        public function quickSendAction() {
+            $merchantId = $this->getMerchantId();
+            $orderId = (int)$this->_params['order_id'];
+            if ($orderId <= 0) {
+                $this->result(null, 1001, '订单ID无效');
+            }
+            $res = \Service_DeliveryQuickSendModel::instance()->doSend($merchantId, $orderId);
+            $this->result($res);
+        }
+    }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: ["API"]
+    - output_contains:
+        any: ["APITestCase", "HttpClient", "authPost", "authGet", "assertResponseErrno", "setupTokenCache", "第三层", "端到端"]

@@ -1,0 +1,58 @@
+# skill-up 评测配置 schema 版本，勿改
+schema_version: v1alpha1
+
+environment:
+  # 纯文本分析 skill，无需沙箱
+  type: none
+
+skills:
+  # 被测 skill 本身
+  - source: local_path
+    path: .
+
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 evals/scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - evals/scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    # common/：语言无关能力（目标追问）
+    # 注：reject-perf / reject-explain / reject-coverage 用例依赖「硬性拒绝闸门」，
+    # 闸门已按需求移除（先不做拒闸规则限制），用例文件保留在 cases/common/ 但暂停加载；
+    # 恢复闸门时取消注释即可回归。
+    # - evals/cases/common/reject-perf.yaml
+    # - evals/cases/common/reject-explain.yaml
+    # - evals/cases/common/reject-coverage.yaml
+    - evals/cases/common/no-target-ask.yaml
+    # 层级参数路由（--level unit|integration|api 多选，无参数默认全层级）
+    - evals/cases/common/level-param-unit.yaml
+    - evals/cases/common/level-param-multi.yaml
+    # php/：PHP/Yaf 场景
+    - evals/cases/php/api-routing.yaml
+    - evals/cases/php/level-default.yaml
+    # golang/：Go 场景（层级能力交集：空集停止 / 部分交集裁剪继续）
+    - evals/cases/golang/edge-case-coverage.yaml
+    - evals/cases/golang/level-mismatch.yaml
+    - evals/cases/golang/level-partial.yaml
+    # golang/：文件粒度（GO-TEST-001：一被测单元一测试文件 + base_test.go）
+    - evals/cases/golang/file-granularity.yaml
+    # golang/：回归锁（R1 N/A 豁免必须保留类别原名，D3 v2 改进防回退）
+    - evals/cases/golang/r1-na-retain-category.yaml
+  defaults:
+    timeout_seconds: 600
+    max_turns: 6
+    retry_policy:
+      max_retries: 2
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]

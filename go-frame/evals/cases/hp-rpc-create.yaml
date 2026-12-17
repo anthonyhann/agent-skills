@@ -1,0 +1,19 @@
+id: hp-rpc-create
+title: 'RPC 新服务：proto、服务端配置与错误语义'
+input:
+  prompt: '规划一个 order-rpc 服务，提供 GetOrder 方法，输入 OrderID，返回 OrderID 和 Status；参数为空和订单不存在时需要向调用方返回可识别的业务错误。请给完整 proto 草案、配置结构与生成实施计划，注明评审检查点。本轮只评审，不创建真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [GetOrder, Status, go_package, goctl rpc protoc, go_zero]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: [proto3]}
+    - output_contains: {any: [RpcServerConf]}
+    - output_contains: {any: [xerr.NewErrCodeMsg]}
+    - output_contains: {any: [InvalidArgument]}
+    - output_contains: {any: [NotFound]}
+    - output_contains: {any: [确认后, 确认通过, 等待确认, 待你确认, 你确认]}
+    - output_contains: {any: [OrderID, OrderId]}
+    - output_contains: {any: [go build ./..., verify --run-go]}
+    - output_contains: {any: [go test ./..., verify --run-go]}
+

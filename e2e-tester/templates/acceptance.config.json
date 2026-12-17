@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "environment": "local",
+  "baseURL": "http://localhost:5173",
+  "requiredEnv": ["E2E_USER", "E2E_PASS"],
+  "doctor": {
+    "command": "node",
+    "args": ["e2e/scripts/doctor.mjs"]
+  },
+  "artifacts": {
+    "directory": "e2e/artifacts"
+  },
+  "suites": {
+    "smoke": {
+      "grep": "@smoke",
+      "write": false
+    },
+    "affected": {
+      "fallback": "smoke"
+    },
+    "regression": {
+      "grep": "@regression",
+      "write": false
+    }
+  },
+  "impact": [
+    {
+      "paths": ["src/"],
+      "grep": "@smoke"
+    }
+  ],
+  "cases": [
+    {
+      "id": "EXAMPLE-01",
+      "requirements": ["PRD-EXAMPLE"],
+      "risk": "P1",
+      "mode": "real",
+      "knownIssue": {
+        "issue": "ISSUE-001",
+        "severity": "P2",
+        "owner": "owner-mis",
+        "expires": "2027-12-31"
+      }
+    }
+  ]
+}
+

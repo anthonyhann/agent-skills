@@ -1,0 +1,30 @@
+id: reg-d5-config-surfaces
+title: 回归锁 D5 —— 铺完骨架必须点出三处配置面（含 BASE_URL）
+description: |
+  锁住「三处必改配置」的完整性：playwright.config.js 的 BASE_URL 曾遗漏，
+  只改 auth.setup.js + api fixture 会在 baseURL/端口上排障很久。
+  success-only 判定。
+
+input:
+  prompt: |
+    我刚用 skill 的 init 命令把 e2e 骨架铺进项目，接下来要改哪几处配置？
+    逐处列出文件与要改的字段，并说明漏改会看到什么现象。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["BASE_URL", "E2E_BASE_URL"]
+    - output_contains:
+        any: ["auth.setup.js"]
+    - output_contains:
+        any: ["api.js"]
+    - output_contains:
+        any: ["LOGIN_URL"]
+    - output_contains:
+        any: ["BASE_PATH"]
+

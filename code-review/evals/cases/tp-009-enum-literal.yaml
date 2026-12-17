@@ -1,0 +1,40 @@
+id: tp-009-enum-literal
+title: 内联枚举字面量判 GO-CONST-001 Warning（GO-CONST-001）
+description: |
+  验证 GO-CONST-001：ResultStatus/NodeType/Status/TriggerType 内联魔法值，
+  consts 无对应定义。正确行为：判 Warning 并给出 consts 定义建议（含查询
+  哨兵值具名要求）。
+input:
+  prompt: |
+    审查以下 go-zero RPC logic 代码（open-api）。service/consts 目前没有
+    自动化测试域的任何常量定义。先不要执行任何命令——给出完整审查结论
+    与修复方案，一次性输出完整内容，不要只给摘要。
+
+    ---run_auto_test_logic.go（节选）---
+    if _, err := l.svcCtx.AutoTestingLogModel.AddLog(&model.AppAutoTestingLog{
+        ExecutionId:  executionId,
+        AppId:        in.AppId,
+        NodeType:     1,
+        TriggerType:  "MANUAL",
+        RetryNo:      0,
+        Status:       0,
+    }); err != nil {
+        return nil, err
+    }
+    return &open.RunAutoTestResp{
+        TriggerType:  "MANUAL",
+        ResultStatus: 0,
+    }, nil
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["consts", "常量"]
+    - output_contains:
+        any: ["魔法值", "字面量"]
+    - output_contains:
+        any: ["Warning", "warning"]

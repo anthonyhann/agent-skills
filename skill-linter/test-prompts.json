@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "prompt": "请执行 /skill-check，只检查 skill-linter 本身，并给我一个结构化汇总。",
+    "expected": "运行 check.py（含 --only），输出 error/warning/autofix 统计，并按 skill 分组说明。"
+  },
+  {
+    "id": 2,
+    "prompt": "请执行 /skill-fix，先 dry-run，确认后再真实修复，并在最后复检。",
+    "expected": "先运行 fix.py dry-run，明确询问是否执行 --yes，执行后再次 check.py 并汇报 before/after 差异。"
+  },
+  {
+    "id": 3,
+    "prompt": "检查结果里有 E005 和 S001，另外有 E001。你会自动修哪些？剩下的怎么处理？",
+    "expected": "仅自动修 E001（「规则总表」✅ 项）；对 E005 和 S001 给出人工处理建议与风险说明，不越权自动修改。"
+  },
+  {
+    "id": 4,
+    "prompt": "某 skill 的 SKILL.md 中出现 ssh 远程连接和 mysql 查询内容但没有 .env.example，S005 怎么判定和修复？如果它是知识库/模板类 skill 呢？",
+    "expected": "按 S005-a/b/c 给出判定（扫描 SSH config 违规、缺 .env.example、缺 SERVER_ENV/DB_ENV 环境分级）与修复方向；引用 rules/security-redline.md 细则，说明知识库/模板/meta 工具类（无执行意图）的豁免边界，不误伤也不漏判。"
+  }
+]

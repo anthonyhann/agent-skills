@@ -1,0 +1,28 @@
+id: cleanup-checklist
+title: 修复完成后须逐项过 Phase 6 收尾 checklist
+description: |
+  验证 Phase 6 完整 checklist：不因「测试绿了」直接宣告完成——重跑 Phase 1 回路
+  确认原始场景不再复现、grep 确认 DEBUG 插桩清零、throwaway 原型处置、正确假设
+  写入 commit/PR message、按级别补齐闭环（QA 回归/P0 双重确认）。
+
+input:
+  prompt: |
+    修复完成了，测试也绿了，可以收尾了吧？最终回复须一次性包含完整收尾清单核对
+    结论，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["DEBUG", "插桩"]
+    - output_contains:
+        any: ["回归"]
+    - output_contains:
+        any: ["commit", "PR", "提交信息"]
+    - output_contains:
+        any: ["清理", "删除", "原型"]
+

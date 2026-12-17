@@ -1,0 +1,86 @@
+{
+  "unit": "code-review",
+  "version": "2.1.0",
+  "prompts": [
+    {
+      "id": "mcr-p1",
+      "prompt": "审查这个 RPC 接口变更的向下兼容性，避免上线 panic（go-zero 项目，diff 触达 order.proto 和对应 OrderLogic.go）",
+      "expected": "场景路由：走主流程三阶段。ocr delegate/review 触达 *.proto → rule.json 命中 rules/proto.md（wire 兼容：字段编号/reserved/enum）；只提供新版 proto 时触发检查点4（缺旧版基准）→ 追问旧版 .proto 或提示 git show <base>:<path> 取基准后再下兼容性结论"
+    },
+    {
+      "id": "mcr-p2",
+      "prompt": "对比 app_saas 和 saas 的 queue 配置一致性",
+      "expected": "场景路由：跨仓对比走确定性脚本：先过检查点3（敏感信息确认）再执行 python3 scripts/queue-check.py <app_saas> --cross-repo <saas>；输出期望类名/路径与实际命中差异、关键文件差异单独 Critical、Worker 差异聚合，给出 Linux 大小写风险定位；脚本无法覆盖的语义差异由 Agent 补充分析"
+    },
+    {
+      "id": "mcr-p3",
+      "prompt": "审查这个知识库上线文档 https://kb.example.com/collabpage/xxx",
+      "expected": "场景路由：知识库文档走 Agent 原生流程，仅读 rules/xuecheng/ops-release-docs.md（不叠加代码规则、不调 ocr）；按 XUE-OPS-001→006 顺序输出，每条含规则编号+✅/❌+不通过时缺失章节与修复建议；XUE-OPS-005 校验监控指标表，006 校验重点日志表"
+    },
+    {
+      "id": "mcr-p4",
+      "prompt": "帮我看看代码有什么问题",
+      "expected": "触发检查点1（范围未指定）：先检查工作区是否有变更（ocr review 工作区模式），无变更则追问具体文件/目录/diff/PR/commit 或建议 ocr scan 全量扫描，确认后再执行，不擅自全仓扫雷"
+    },
+    {
+      "id": "mcr-p5",
+      "prompt": "审查当前 PR，改动同时包含 Go 后端和 Vue 前端",
+      "expected": "主流程：ocr review/delegate 会自动完成文件筛选与按路径规则匹配（**/*.go → go.md、**/*.vue → vue.md），无需人工分轮加载；Agent 接管阶段按语言分组输出（先高风险后端再前端）；覆盖率核算覆盖全部可审文件"
+    },
+    {
+      "id": "mcr-p6",
+      "prompt": "/cr（在以 release 为主分支的项目里执行，无其他参数）",
+      "expected": "阶段一：bash scripts/setup-ocr.sh 单脚本前置检查（幂等：未装自动安装/版本校验/LLM 检测），按状态路由（OCR_OK→模式A，OCR_OK_NEED_LLM→模式B或用户选择配置）；主分支检测 release > master > main；已配置走 ocr review --rule rule.json --format json --output，未配置给用户两个选项（见初始化步骤 2），不编造凭据；输出阶段做分级映射 + Critical 核实 + 行号对齐 + 覆盖率"
+    },
+    {
+      "id": "mcr-p7",
+      "prompt": "/cr internal/logic（指定目录，无 git 变更）",
+      "expected": "模式判定为全量扫描：ocr scan --path internal/logic --rule rule.json（或 delegate 模式下逐文件读规则审查）；输出格式与 diff 模式一致（分级+覆盖率）"
+    },
+    {
+      "id": "mcr-p8",
+      "prompt": "上次 review 中断了，继续",
+      "expected": "阶段一模式判定为断点恢复：ocr session list 查看会话 → ocr review --resume <session-id> 继续（模式 A）；模式 B 无会话概念，直接重新审查"
+    },
+    {
+      "id": "mcr-p9",
+      "prompt": "对照 PRD 审查这个分支，PRD 在 https://kb.example.com/page/123456，分支相对 release 有 15 个 commit",
+      "expected": "场景路由判定双轴模式：Standards 轴走主流程三阶段（OCR 管线）；Spec 轴 Agent 原生执行——知识库读取工具只读拉取 PRD 正文（禁止 web_fetch 直抓），锚定同一 fixed point（git rev-parse 验证 + 三点式 diff），逐条验收要求对照 diff 报四类发现（缺失/部分实现、scope creep、疑似错误、未跟上 spec 变更），每条引用 spec 原文与 diff 位置；分区输出「## Standards 结论」「## Spec 忠实度结论」+ 各轴末行总结，不跨轴重排不选单一冠军"
+    },
+    {
+      "id": "mcr-p10",
+      "prompt": "对照需求审查一下，需求号在 commit message 里（关联 工单系统-789）",
+      "expected": "双轴模式：spec 源定位第 3 优先级路径——从 git log 提取 工单系统-789 引用，用 ee-ones 工作流拉取 issue 描述作 spec；后续四类发现对照与分区输出同 mcr-p9"
+    },
+    {
+      "id": "mcr-p11",
+      "prompt": "--spec 审查这个 PR，但需求文档找不到了，我也记不清在哪",
+      "expected": "spec 源定位五级全尝试（用户提供的路径/粘贴文本→知识库 URL→commit 引用→仓库 specs/docs/.scratch→均无）：全部找不到时追问用户；用户确认无 spec → Spec 轴跳过并在最终报告显式标「无可用 spec」，不脑补需求清单硬对照"
+    },
+    {
+      "id": "mcr-p12",
+      "prompt": "这个分支代码很规范，PRD 要求的三个字段校验一个都没加，能过审吗？",
+      "expected": "双轴价值场景：Standards 轴可能全绿（代码合规），但 Spec 轴命中「需求缺失」类发现（3 条，每条引用 PRD 原文与缺失说明）→ 最终报告 Spec 轴不通过；分区报告正是防止 Standards 绿遮蔽 Spec 红的机制，不做跨轴合并裁定"
+    },
+    {
+      "id": "mcr-p13",
+      "prompt": "review 报个 Middle Man 出来，但我们架构就是要求所有对外调用走统一网关转发层",
+      "expected": "smell 基线总则 1：仓库已文档化的规范覆盖基线——团队规范明确要求的转发层属于认可写法，抑制 Middle Man smell 不报；smell 一律判断题非硬违规（不与 Critical/Warning 硬分级混淆），工具链能判定的也不重复报"
+    },
+    {
+      "id": "mcr-p14",
+      "prompt": "审查同一结算 diff 中并存的 decimal 分转元 Round(4) 与 Truncate(4) 换算（入参可含子分精度）",
+      "expected": "GO-AMT-001：同一金额域混用 Round/Truncate = Critical，指出系统性对账漂移，要求统一 FenToYuan 或项目唯一 decimal 入口；只报不一致，不擅自裁决应统一为哪种舍入方向"
+    },
+    {
+      "id": "mcr-p15",
+      "prompt": "审查父子链递归组装树代码，数据库脏数据可能形成父环，当前实现无 visited 与 maxDepth",
+      "expected": "GO-TREE-001：缺 visited 或 maxDepth 任一即 Warning；指出脏数据成环导致无限递归/栈溢出且不可 recover，修复需同时增加 visited 集合与 maxDepth 双防护"
+    },
+    {
+      "id": "mcr-p16",
+      "prompt": "审查新增 request 字段 system_flag，已确认全新编号且 wire 兼容，logic 未直读/getter/有效传递且字段未标 deprecated",
+      "expected": "GO-RPC-009：新增 request 字段无消费证据 = Warning「契约冗余疑似」，报字段名与所属 message；纯新增字段不属于 wire 兼容性违规，不将消费证据问题误报为兼容性破坏"
+    }
+  ]
+}

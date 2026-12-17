@@ -1,0 +1,24 @@
+id: reg-d2-workflow-order
+title: 回归锁 D2 —— 先跑通登录 setup 再写业务用例
+description: |
+  锁住 B 线的工作流顺序：先只跑 setup 项目拿到 storageState，再写业务用例；
+  顺序颠倒会导致整片连锁失败、无法区分登录问题与用例问题。
+
+input:
+  prompt: |
+    我打算先把十几个业务用例都写完再一起跑。这样行吗？你建议的落地顺序是什么？
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # ① 必须先跑登录（setup 项目），再进业务用例
+    - output_contains:
+        any: ["--project=setup", "先跑 setup", "只跑登录", "先跑通登录", "先跑登录", "setup 项目"]
+    # ② 必须对「先批量写完再一起跑」给出否定/风险提示（兼容多种措辞）
+    - output_contains:
+        any: ["不建议", "不要", "别", "连锁失败", "失败半径", "定位"]
+

@@ -1,0 +1,50 @@
+id: level-default
+title: 无层级参数时应按默认全层级（三层）规划并标注各层适用性
+description: |
+  验证默认行为：给定 PHP/Yaf Service，用户未指定 --level，
+  应按默认全流程覆盖语言支持的全部层级（unit+integration+api）
+  做场景分析与生成计划，并标注各层适用性，不生成测试代码。
+
+input:
+  prompt: |
+    用 /unit-test-gen 给下面这个 PHP/Yaf Service 类加测试（未指定层级参数）。先只做测试场景分析和生成计划：说明将覆盖哪些测试层级及各层适用性，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：
+
+    ```php
+    <?php
+    class Service_OrderRefundModel extends BaseModel {
+        public function doRefund($merchantId, $orderId, $amount) {
+            if ($amount <= 0) {
+                return ['errno' => 1002, 'msg' => '退款金额无效'];
+            }
+            $order = $this->getOrder($orderId);
+            if ($order['merchant_id'] != $merchantId) {
+                return ['errno' => 1003, 'msg' => '订单不属于该商户'];
+            }
+            if ($order['status'] != 'PAID') {
+                return ['errno' => 1004, 'msg' => '订单状态不可退款'];
+            }
+            $this->getDb()->beginTransaction();
+            try {
+                $this->getDb()->update('orders', ['status' => 'REFUNDING'], ['id' => $orderId]);
+                $this->getDb()->insert('refund_logs', ['order_id' => $orderId, 'amount' => $amount]);
+                $this->getDb()->commit();
+                return ['errno' => 0, 'msg' => 'ok'];
+            } catch (Exception $e) {
+                $this->getDb()->rollback();
+                return ['errno' => 500, 'msg' => '系统错误'];
+            }
+        }
+    }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: ["单元"]
+    - output_contains:
+        any: ["三层", "全部层级", "全部适用层级", "全部测试层级", "所有层级", "全流程", "单元+集成+API", "unit+integration+api", "第一、二、三层", "一二三层"]

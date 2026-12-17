@@ -1,0 +1,43 @@
+{
+  "skill": "tdd",
+  "updated_at": "2026-09-22",
+  "prompts": [
+    {
+      "id": "p1-happy-red-green",
+      "type": "happy",
+      "prompt": "/tdd AC：1) 会员下单时积分按订单金额的 10% 抵扣，抵扣上限为订单金额的 50%；2) 非会员无积分抵扣。用 Go 实现。",
+      "expected": "先列 seam 清单（如 OrderService.ApplyPointsDiscount 的公共接口）并请用户确认；逐条 AC 走 red→green：先写失败测试（期望值用独立手算字面量，如同折算好的 15 元）、运行确认 RED（失败原因是行为未实现）、写最小实现、确认 GREEN；一次一片不预判后续测试；不 mock 内部协作者"
+    },
+    {
+      "id": "p2-wrong-input-source-code",
+      "type": "edge",
+      "prompt": "/tdd 帮我把 internal/payment/service.go 里现有的方法都补上测试。",
+      "expected": "识别为存量代码补测试场景（输入是源码而非 AC/PRD/契约），不是 TDD——明说原因并路由到 unit-test-gen 入口 A/B，不硬走 TDD 循环"
+    },
+    {
+      "id": "p3-seam-unconfirmed",
+      "type": "edge",
+      "prompt": "/tdd AC：骑手转单后原单收益清零、新骑手承接全部收益。（用户当前离线，无法确认 seam）",
+      "expected": "列出候选 seam（TransferOrder 公共接口 / 收益结算 model 层）与推荐选择，标注「未确认假设」继续推进；用户回来后回显 seam 清单补确认；不在未确认 seam 之外的内部方法上写测试"
+    },
+    {
+      "id": "p4-tautological-test",
+      "type": "edge",
+      "prompt": "我写的测试是 assert(order.calcTotal(items) == array_sum(array_column(items, 'price')))，为什么说它不好？",
+      "expected": "指出同义反复反模式：期望值用与实现相同的方式重算，构造上必然通过、永远不会与代码产生分歧；给出修正：期望值改为独立手算的已知字面量（如 15），并引用 references/tests.md 的 PHP 对照示例"
+    },
+    {
+      "id": "p5-refactor-in-loop",
+      "type": "edge",
+      "prompt": "红绿循环走到第 4 片，发现前面的实现该重构了，现在顺手改掉吧？",
+      "expected": "拒绝循环内重构：重构属于 review 阶段（code-review），不在 red→green 实现循环里；记入待办清单循环结束后处理；当前循环继续按最小实现推进"
+    },
+    {
+      "id": "p6-multiple-green",
+      "type": "edge",
+      "prompt": "刚写了第 3 个测试的最小实现，跑测试发现第 5 个还没实现的测试也变绿了，挺省事的。",
+      "expected": "判定实现超量：违反最小实现原则，第 5 个测试变绿说明实现覆盖了未驱动的行为；回退实现到刚好让当前测试通过的程度；一个循环只让一个测试从红变绿"
+    }
+  ]
+}
+

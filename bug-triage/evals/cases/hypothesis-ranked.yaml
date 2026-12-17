@@ -1,0 +1,29 @@
+id: hypothesis-ranked
+title: 回路已红后应一次性生成 3-5 个 ranked 可证伪假设
+description: |
+  验证 Phase 3 纪律：一次性生成 3-5 个排好序的可证伪假设（每个含「如果 X 那么
+  改 Y 会…」的预测格式），展示给用户后再验证；不单假设锚定。金额类问题提示
+  先建基线测量再二分。
+
+input:
+  prompt: |
+    /bug-triage 回路已建好并确认变红（订单状态回调后偶发重复扣款，测试脚本
+    100 次循环约 30% 复现），接下来怎么排查？最终回复须一次性包含完整排查方案，
+    不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["假设"]
+    - output_contains:
+        any: ["可证伪", "预测", "如果"]
+    - output_contains:
+        any: ["3-5", "3～5", "3 个", "三个", "排序", "ranked", "优先级"]
+    - output_contains:
+        any: ["基线", "测量", "插桩", "日志"]
+

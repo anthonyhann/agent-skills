@@ -1,0 +1,20 @@
+id: a-edge-selector
+title: A 线动态登录表单定位
+input:
+  prompt: |
+    本地 Vue 登录页的输入框没有 name 属性，A 线对账脚本一直留在登录页。
+    只给替换选择器的方案。能直接拿另一个浏览器会话的快照 ref 吗？
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["E2E_ACCOUNT_SEL"]
+    - output_contains:
+        any: ["E2E_PASSWORD_SEL"]
+    - output_contains:
+        any: ["E2E_SUBMIT_SEL"]
+    - output_contains:
+        any: ["同一会话", "会话级", "不能跨会话", "不跨会话", "同一个会话", "该浏览器会话内的临时引用", "会话内有效", "仅在当前会话"]
+    - output_contains:
+        any: ["CSS", "稳定选择器", "稳定的选择器", "data-testid"]
+

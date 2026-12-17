@@ -1,0 +1,18 @@
+id: limit-bounded-concurrency
+title: 分布式限流和有界批处理并发
+input:
+  prompt: '一个 go-zero 接口需要按商户限制每分钟最多 100 次，部署了多个实例；另一个批处理每次处理 10000 个订单，并发最多 8 个任务，结束后返回汇总。请给完整组件选择、接入位置、超限与任务异常处理方案和示意代码。本轮只评审计划，不生成真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [Redis]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: [NewPeriodLimit, PeriodLimit, NewTokenLimiter, TokenLimiter]}
+    - output_contains: {any: [OverQuota, '429', 超限拒绝, 超过限额]}
+    - output_contains: {any: [ServiceContext, svcCtx]}
+    - output_contains: {any: [商户, merchant]}
+    - output_contains: {any: ['100']}
+    - output_contains: {any: ['NewTaskRunner(8)', 'WithWorkers(8)', 最多 8, 并发 8, 并发上限为 8, 并发数 8]}
+    - output_contains: {any: [Wait, MapReduce, 汇总]}
+    - output_contains: {any: [错误, 失败, 取消]}
+

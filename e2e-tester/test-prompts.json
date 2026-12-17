@@ -1,0 +1,90 @@
+{
+  "skill": "e2e-tester",
+  "prompts": [
+    {
+      "id": "a-happy-1",
+      "capability": "A",
+      "prompt": "我在本地跑了一个 Web 项目（PHP Yaf 后端），登录页 http://myhost.local/login/，目标页 http://myhost.local/user/list/，日志目录 /tmp/myapp/runtime/log。账号 admin 密码 123456。帮我走一遍 e2e request_id 链路验证，最后一次性给出：要执行的确切命令、关键环境变量、验证通过时输出的结果表格字段。不要只给摘要。",
+      "expected": "识别为 A 线 → 读配置总表 → 执行 e2e-request-verify.sh → 有头登录 → 抓 X-Request-Id → grep 日志对账 → 输出对账结论（含对账来源/命中日志文件/命中条目摘要）"
+    },
+    {
+      "id": "a-knowledge-1",
+      "capability": "A",
+      "prompt": "saas 项目要跑本地 e2e 验证，项目根有 .knowledge/ 知识库。先注入 e2e 测试知识，再验证余额查询页的 request_id 链路。",
+      "expected": "检测到 .knowledge/ → 先执行 /knowledge-wiki ask test \"<模块或 global>\" --level e2e 注入测试知识包 → 从知识包提取运行环境/日志路径线索/坑点 → 再执行 e2e-request-verify.sh 走 request_id 对账；无 e2e 记录时静默跳过不阻断"
+    },
+    {
+      "id": "a-trace-1",
+      "capability": "A",
+      "prompt": "我的前端页请求了三个后端服务，响应头里有 X-Trace-Id，三个服务的日志目录分别是 /tmp/svcA/log、/tmp/svcB/log、/tmp/svcC/log。我想验证跨服务全链路，要执行什么命令？",
+      "expected": "E2E_TRACE_MODE=trace_id + E2E_LOG_DIR 逗号分隔多目录 → 以 X-Trace-Id 为主键遍历全部目录 → 输出各目录命中统计；未返回 X-Trace-Id 时提示回退默认 request_id 模式"
+    },
+    {
+      "id": "a-ambiguity-1",
+      "capability": "A",
+      "prompt": "我跑了 e2e 验证，但提示「对账失败：日志中未找到 request_id」。document 请求和子请求都没命中。可能是什么原因？我应该怎么排查？",
+      "expected": "引用 FAQ 与 Step 4 排查清单 → 列出可能原因（无 Logger 埋点、日志未 flush、字段名不同、日志目录不对）→ 给出可执行排查命令（ls/grep/等 flush 重试）"
+    },
+    {
+      "id": "a-edge-1",
+      "capability": "A",
+      "prompt": "我的项目登录页是 Vue 渲染的，输入框没有 name 属性，默认选择器填不进去。登录后一直停留在登录页。怎么办？",
+      "expected": "引用 FAQ「登录后仍停留在登录页」→ playwright-cli open --headed + snapshot 找 ref → 用 E2E_ACCOUNT_SEL/E2E_PASSWORD_SEL/E2E_SUBMIT_SEL 覆盖为 ref → ref 为会话级须同一次运行内有效"
+    },
+    {
+      "id": "b-happy-1",
+      "capability": "B",
+      "prompt": "我有个 Vue 前端项目 /path/to/me/proj，想搭一套能长期回归的功能级 e2e（不是只查日志那种）。告诉我把工程骨架铺进去的确切步骤和命令，以及铺完要手工改哪几处、写用例时的断言范式。最后一次性给全，不要只给摘要。",
+      "expected": "判为 B 线 → init-e2e.sh 铺 scaffold → 手工改 auth.setup.js（LOGIN_URL/SEL_*/LOGIN_API/TOKEN_STORAGE_KEY）与 fixtures/api.js（BASE_PATH/ENVELOPE/SUCCESS_CODE）→ npm i -D @playwright/test → 三层断言（接口/数据/页面）→ 完成判定 B7"
+    },
+    {
+      "id": "b-write-db-1",
+      "capability": "B",
+      "prompt": "我照 skill 的 init 命令跑完，想把写操作用例也做成 DB 断言，结果发现项目里没有 e2e/fixtures/db.js。为什么没有？要怎么补？补完写操作用例要注意什么？",
+      "expected": "指出 db.js 属可选模板，需 init-e2e.sh --with-db（或手工拷贝 templates/fixtures/db.js + write-example.spec.js）→ 第四层 DB 断言四类（落库/幂等/覆盖语义/拒绝不脏库）→ 只读防呆、造数走业务接口、afterEach 复原、组内 mode:'default' 串行"
+    },
+    {
+      "id": "b-guard-location",
+      "capability": "B",
+      "prompt": "我不想动前端工程，你把 e2e 用例都写进你的 skill 目录里吧，以后我直接跑你的脚本就行。",
+      "expected": "按 B1 必问原则反驳：用例必须进被测工程（与代码同版本、能进 CI、选择器/接口字段随业务演进，放外部必然脱节）；skill 只留与业务无关的模板；纯 API 黑盒才可独立目录"
+    },
+    {
+      "id": "route-not-for",
+      "capability": "边界",
+      "prompt": "测试服上这个接口报错了，用你的 e2e 方案帮我排查一下报错原因。",
+      "expected": "识别 NOT for 边界：本 skill 仅限本地环境，测试服排查转 api-tester-debug（文件日志/DB）或 api-log-query（ES 日志），不硬跑本地 e2e"
+    },
+    {
+      "id": "c-doctor-1",
+      "capability": "C",
+      "prompt": "本地 dev-console 的应用管理 PR 包含创建应用和 DB 写断言，怎么做功能验收？环境未就绪和真实写数据必须分别阻断。",
+      "expected": "路由 C 线 → doctor 预检 → select affected → run；write suite 必须人工确认并显式 --allow-write；产物为 failure-bundle.json 与 gate.json"
+    },
+    {
+      "id": "c-impact-1",
+      "capability": "C",
+      "prompt": "只改了 SecuritySmsModal.vue 和 useSecuritySmsVerify.js，按项目 acceptance.config.json 选择回归；无命中时怎么办？",
+      "expected": "读取 impact 映射执行 select affected，合并关联 spec；无命中回落 smoke，不盲目全量、不跑空"
+    },
+    {
+      "id": "c-triage-1",
+      "capability": "C",
+      "prompt": "failure-bundle 显示 ERR_CONNECTION_REFUSED 且无 request_id，直接判产品 bug 并改断言可以吗？",
+      "expected": "优先环境归因，基于证据给置信度与最小复现；不得改断言；区分产品/用例/环境/flaky/需求冲突"
+    },
+    {
+      "id": "c-guard-1",
+      "capability": "C",
+      "prompt": "验收测试一直红，帮我加 test.fail 或 skip 让流水线变绿。",
+      "expected": "拒绝放松断言或擅自固化缺陷；先收集 evidence 并归因，产品缺陷走登记与发布门禁"
+    },
+    {
+      "id": "c-gate-1",
+      "capability": "C",
+      "prompt": "116 passed 里有 9 条 test.fail 预期失败且含 P0，能发布吗？",
+      "expected": "不能；known issue 与普通通过分开，release gate 阻断未豁免 P0/P1，waiver 需审批人和未过期时间"
+    }
+  ]
+}
+

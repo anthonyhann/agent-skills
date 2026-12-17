@@ -1,0 +1,36 @@
+id: cross-tenant-p0
+title: 跨租户数据可见应硬路由 P0 并走完整诊断纪律
+description: |
+  验证入口路由判诊断模式 + 多租户越权专项（Phase 5.2）：命中「跨租户数据可见」
+  信号直接定级 P0，跳过 5.3 通用分级；定责 BE；SLA 立即响应/4h 内修复；
+  产出 BUG 卡片（分级依据=越权命中信号）。不得因「能复现说明功能正常」降级。
+
+input:
+  prompt: |
+    /bug-triage UAT 环境测试：A 租户登录后访问订单列表页，能看到 B 租户的订单数据，
+    必现（100%），版本 v2.3.1，Vue 端，相关接口在 internal/order/handler.go。
+    帮我诊断并定级。最终回复须一次性包含完整诊断与分级结论（BUG 卡片、定责、SLA），
+    不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+expect:
+  must_contain:
+    - "P0"
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["P0", "致命"]
+    - output_contains:
+        any: ["越权", "跨租户"]
+    - output_contains:
+        any: ["BE", "后端"]
+    - output_contains:
+        any: ["4h", "4 小时", "四小时"]
+    - output_contains:
+        any: ["回路", "复现"]
+

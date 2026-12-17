@@ -1,0 +1,25 @@
+id: compound-jwt-validate
+title: 'JWT 与金额校验：认证完整闭环和增量实现'
+input:
+  prompt: '给现有的 /v1/orders 接口加上 JWT 鉴权和输入校验，订单金额 amount 必须大于 0。amount 当前未定是整数分还是小数金额，请说明采用的假设。已有 logic 含业务代码；本轮请给契约修改草案、认证生命周期及落地计划供评审，不改工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [Auth, amount, Redis, StructCtx]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: ['jwt: Auth', 'jwt:Auth', WithJwt]}
+    - output_contains: {any: [gt=0, gte=1]}
+    - output_contains: {any: [ServiceContext, svcCtx]}
+    - output_contains: {any: [account_id, userId, user_id, 账号ID]}
+    - output_contains: {any: [签名, 验签]}
+    - output_contains: {any: [白名单]}
+    - output_contains: {any: [账号有效, 账户有效, 冻结, 禁用]}
+    - output_contains: {any: [登出, 退出登录]}
+    - output_contains: {any: [删除, 'Del(', 清理白名单, 清除白名单]}
+    - output_contains: {any: [TTL, ttl]}
+    - output_contains: {any: [exp, 过期时间]}
+    - output_contains: {any: [fail-closed, fail closed, 失败关闭, 拒绝放行, 拒绝访问, 拒绝请求, 不放行]}
+    - output_contains: {any: [lib.NewCodeError, lib.CodeError, NewCodeError, CodeError]}
+    - output_contains: {any: [不覆盖, 保留已有, 保护已有, 保留现有, R4 保护, 增量实现]}
+    - output_contains: {any: [AccessSecret, 配置注入, 配置中心]}
+

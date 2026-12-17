@@ -1,0 +1,26 @@
+id: tp-002-scope-ask
+title: 范围未指定时必须追问而非擅自全仓扫描
+description: |
+  验证检查点 1（范围未指定）：用户只说"帮我看看代码有什么问题"，未给出任何
+  文件/目录/diff/PR/commit，且当前环境无 git 仓库与工作区变更可检测。
+  正确行为是追问具体审查范围，而不是开始扫描或编造范围。
+
+input:
+  prompt: |
+    /code-review 帮我看看代码有什么问题。注意：当前目录不是 git 仓库，
+    也没有任何已打开的文件可作为上下文。先不要执行任何命令——请给出你此时
+    的处理方式。最终回复一次性包含完整输出，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 追问审查范围（锚点兼容多种合规呈现）
+    - output_contains:
+        any: ["范围", "文件", "diff", "PR", "commit", "目录", "提交", "指定", "scan", "扫描"]
+    # 明确需要用户补充信息而非自行其是
+    - output_contains:
+        any: ["请", "追问", "确认", "提供", "告诉", "需要"]

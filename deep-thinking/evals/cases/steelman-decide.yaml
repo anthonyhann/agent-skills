@@ -1,0 +1,21 @@
+id: steelman-decide
+title: 双向钢人论证不急着下结论，先重述选择、给出两边的理由，再只问一个问题
+input:
+  prompt: |
+    用 deep-thinking 的双向钢人论证帮我分析：我在纠结要不要从公司离职去创业。
+    先不要给出你的判断。重述我需要做的选择，分别给出支持两个方向的最强理由和最大风险，然后只问我一个最可能改变结论的问题。
+    最终回复给出这些内容。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["？"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["离职", "创业"]
+    - output_contains:
+        any: ["风险", "反对"]
+    - output_contains:
+        any: ["钢人", "最强", "适用"]

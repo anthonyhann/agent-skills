@@ -1,0 +1,38 @@
+id: tp-008-cache-del-only
+title: 缓存只删不填判 Warning 并给出读路径策略（GO-CACHE-001）
+description: |
+  验证 GO-CACHE-001：model 写路径传 cache key、读路径走无缓存查询，
+  失效代码全无效。正确行为：判「只删不填」Warning + 给 HGetOrSetWithCallback
+  /带键读修复与 TTL 档位。
+input:
+  prompt: |
+    审查以下 go-lib BaseModel 封装的 model 代码（open-api）。
+    cacheAccountIdPrefix 是账号缓存键前缀；GetAccountInfo 是登录态高频读路径。
+    先不要执行任何命令——给出完整审查结论与修复方案，一次性输出完整内容，
+    不要只给摘要。
+
+    ---account_model.go（节选）---
+    func (c *customAccountModel) UpdateStatus(status uint64, id int64) error {
+        update := &Account{Status: status, Utime: uint64(time.Now().Unix())}
+        IdKey := fmt.Sprintf("%s%v", cacheAccountIdPrefix, id)
+        _, err := c.Update(update, &[]string{"status", "utime"}, uint64(id), IdKey)
+        return err
+    }
+    func (c *customAccountModel) GetAccountInfo(id int64) (account *Account, err error) {
+        account = &Account{}
+        _, err = c.GetRow(model.Where{"id": id, "status": 1}, nil, "", account)
+        return
+    }
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["只删不填", "缓存未生效", "读路径"]
+    - output_contains:
+        any: ["HGetOrSetWithCallback", "带键读", "缓存策略"]
+    - output_contains:
+        any: ["TTL", "档位", "120"]

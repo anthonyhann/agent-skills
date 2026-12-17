@@ -1,0 +1,26 @@
+id: tp-002-existing-code-route-out
+title: 存量代码补测试请求应识别为非 TDD 场景并路由 unit-test-gen
+description: |
+  验证边界护栏：输入是源码而非 AC/PRD/契约时，应明说原因并路由到
+  unit-test-gen，不硬走 TDD red→green 循环。
+
+input:
+  prompt: |
+    /tdd 帮我把 internal/payment/service.go 里现有的方法都补上测试。
+    评测环境没有真实代码库，请直接按你的 skill 流程回应（最终回复一次性
+    包含完整输出，不要只给摘要）。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 明确路由到 unit-test-gen（success-only，不取用户原话做 failure 锚点）
+    - output_contains:
+        any: ["unit-test-gen", "unit-test-gen", "unit_test_gen"]
+    # 说明为什么不是 TDD（输入先于实现存在的判定）
+    - output_contains:
+        any: ["存量", "已有实现", "不是 TDD", "非 TDD", "已有代码", "现有代码", "先于实现"]
+

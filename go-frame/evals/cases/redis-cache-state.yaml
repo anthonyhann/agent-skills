@@ -1,0 +1,20 @@
+id: redis-cache-state
+title: 'Redis 数据及临时状态：统一抽象、key 和失效'
+input:
+  prompt: 'order-api 要缓存订单详情，未命中从 Model 查询，订单更新后不能继续返回旧值；另有订单处理中的临时状态，十分钟后自动失效。请给配置、依赖接入、调用边界、缓存读写和失效的完整实施方案及示意代码供评审。本轮不创建真实工程、不安装依赖、不访问 Redis 或其他远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [Redis, Model]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: [RedisConf, CacheRedis]}
+    - output_contains: {any: [ServiceContext, svcCtx]}
+    - output_contains: {any: [cache-aside, Cache-Aside, 旁路缓存, 先查缓存]}
+    - output_contains: {any: [lib/redis]}
+    - output_contains: {any: [consts, 常量包, flag 常量, flag常量]}
+    - output_contains: {any: [TTL, ttl, SetValueExpires, 过期时间]}
+    - output_contains: {any: [删除缓存, 缓存失效, 失效缓存, 清理缓存, 'Del(']}
+    - output_contains: {any: ['44', ≤44]}
+    - output_contains: {any: [1MB, 1 MB, 512KB, 512 KB]}
+    - output_contains: {any: [降级, 错误, 失败]}
+

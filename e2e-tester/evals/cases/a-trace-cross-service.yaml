@@ -1,0 +1,30 @@
+id: a-trace-cross-service
+title: A 线 trace_id 模式 —— 多目录逗号分隔与逐目录命中统计
+description: |
+  验证 trace_id 跨服务全链路：必须给 E2E_TRACE_MODE=trace_id、E2E_LOG_DIR 逗号分隔
+  多目录、以 X-Trace-Id 为主键遍历，输出各目录命中统计（而非只报总成功/失败）。
+
+input:
+  prompt: |
+    我的前端页请求了三个后端服务，响应头里有 X-Trace-Id，三个服务的日志目录分别是
+    /tmp/svcA/log、/tmp/svcB/log、/tmp/svcC/log。我想验证跨服务全链路。
+
+    请一次性给出：① 要执行的完整命令 ② 输出里会看到什么（区分全命中与部分命中）
+    ③ 如果目标站没返回 X-Trace-Id 该怎么办。不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["E2E_TRACE_MODE", "TRACE_MODE"]
+    - output_contains:
+        any: ["trace_id"]
+    - output_contains:
+        any: ["逗号", "svcB", "svcC", "多个目录"]
+    - output_contains:
+        any: ["命中统计", "目录命中", "各目录", "未命中", "目录"]
+

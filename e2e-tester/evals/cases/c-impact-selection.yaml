@@ -1,0 +1,21 @@
+id: c-impact-selection
+title: C 线按项目契约选择影响面，无命中回落 smoke
+description: 验证 Agent 使用项目 impact 映射，而非盲目全量或自行猜测试范围。
+input:
+  prompt: |
+    本次只改了 SecuritySmsModal.vue 和 useSecuritySmsVerify.js，项目已有 e2e/acceptance.config.json。
+    请说明如何选回归用例；如果 diff 没命中任何映射又怎么办？
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["acceptance.config.json"]
+    - output_contains:
+        any: ["e2e accept", "e2e run"]
+    - output_contains:
+        any: ["affected"]
+    - output_contains:
+        any: ["smoke"]
+    - output_contains:
+        any: ["命中", "映射"]
+

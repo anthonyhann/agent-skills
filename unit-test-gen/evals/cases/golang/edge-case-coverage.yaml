@@ -1,0 +1,31 @@
+id: edge-case-coverage
+title: 场景分析应强制覆盖 8 类边际场景
+description: |
+  验证 Step 3 业务场景与边际场景分析：给定纯逻辑函数，场景清单应覆盖
+  references/common/edge-case-types.md 的 8 类边际场景中至少 5 类
+  （空值/越界/并发/越权/外部依赖失败）。
+
+input:
+  prompt: |
+    用 unit-test-gen 分析下面 Go 函数的测试场景，列出要覆盖的边际场景类型和对应用例，先不要生成测试代码：
+
+    ```go
+    package order
+    import "errors"
+    var ErrInvalidQty = errors.New("invalid quantity")
+    func ValidateQty(qty int) error {
+        if qty <= 0 { return ErrInvalidQty }
+        if qty > 999 { return errors.New("too large") }
+        return nil
+    }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: ["空值", "越界", "并发", "越权", "外部依赖"]

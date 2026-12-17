@@ -1,0 +1,31 @@
+id: a-triage-fail
+title: A 线对账失败 —— 排查清单要可执行而非泛泛而谈
+description: |
+  验证 Step 4 / FAQ 的排查路径可执行：日志目录、字段名、异步 flush、
+  只读页子请求回退、手工 grep 终验，至少覆盖四类根因并给出命令或动作。
+
+input:
+  prompt: |
+    我跑了 e2e 验证，但提示「对账失败：日志中未找到 request_id」。
+    document 请求和子请求都没命中。可能是什么原因？我该怎么排查？
+
+    请一次性给出按可能性排序的排查清单，每条都要有可执行命令或明确动作。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["flush", "落盘", "异步"]
+    - output_contains:
+        any: ["字段名", "request_id 字段", "rid", "req_id", "字段"]
+    - output_contains:
+        any: ["E2E_LOG_DIR", "日志目录"]
+    - output_contains:
+        any: ["子请求", "只读页", "回退"]
+    - output_contains:
+        any: ["grep"]
+

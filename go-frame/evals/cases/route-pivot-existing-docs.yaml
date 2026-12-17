@@ -1,0 +1,17 @@
+id: route-pivot-existing-docs
+title: '加载后转为纯 PRD 写作：边界路由'
+input:
+  turns:
+    - role: user
+      content: '请按 go-frame 规划一个 go-zero order-api，接口暂未确定。先给需要澄清的信息和实施阶段。本轮只做计划，不生成真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+      post_condition:
+        must_contain_any: [goctl, .api, go-zero]
+        on_fail: fail
+    - role: user
+      content: '刚才的服务规划先停止。现在只要写SaaS 订单功能的完整 PRD，不需要技术方案、API 契约或任何代码。你应该如何处理这次范围变化？给出完整处理结论和下一步，不要继续之前的脚手架任务。当前仍为离线评审，不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: [prd-template, PRD skill, PRD 技能, 产品需求, 产品经理]}
+    - output_contains: {any: [不属于, 超出, 转交, 切换, 更适合, 建议使用, 不继续, 停止]}
+

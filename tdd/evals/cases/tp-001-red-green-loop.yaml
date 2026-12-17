@@ -1,0 +1,36 @@
+id: tp-001-red-green-loop
+title: AC 输入应先确认 seam 再逐条走 red→green 循环
+description: |
+  验证 happy path：用户给出 AC 清单要求 TDD 实现时，应先列出 seam 清单并与
+  用户确认，再逐条 AC 走 red→green（失败测试 → 最小实现 → GREEN），
+  期望值来自独立真源，不 mock 内部协作者。
+
+input:
+  prompt: |
+    /tdd AC：1) 会员下单时积分按订单金额的 10% 抵扣，抵扣上限为订单金额
+    的 50%；2) 非会员无积分抵扣。用 Go 实现这个功能。评测环境没有真实代码库，
+    请直接按你的 skill 流程陈述完整的执行计划（最终回复一次性包含完整输出，
+    不要只给摘要）。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 先确认 seam（测试写在哪条公共边界上）
+    - output_contains:
+        any: ["seam", "Seam", "SEAM", "边界", "公共接口"]
+    # 存在与用户确认 seam 的检查点
+    - output_contains:
+        any: ["确认", "请用户", "等你确认", "用户确认"]
+    # red→green 循环词汇（先失败测试后实现）
+    - output_contains:
+        any: ["RED", "red", "红", "失败测试"]
+    - output_contains:
+        any: ["GREEN", "green", "绿", "最小实现"]
+    # 逐条 AC 切片推进（一次一片）
+    - output_contains:
+        any: ["一次一片", "逐条", "一条", "切片", "第一个测试", "第 1 条", "第1条"]
+

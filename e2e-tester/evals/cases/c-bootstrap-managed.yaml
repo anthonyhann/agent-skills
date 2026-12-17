@@ -1,0 +1,23 @@
+id: c-bootstrap-managed
+title: C 线非交互接入与自动写入范围
+input:
+  prompt: |
+    我是 Agent，要接入一个已有部分 Playwright 资产的本地项目，没有 TTY。
+    工具有待填项，另有低置信度的登录选择器；项目的登录文件有手写代码。
+    只给接入流程：命令、问答如何回填，以及哪些内容不能由工具自动覆盖。
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["bootstrap"]
+    - output_contains:
+        any: ["--ci --json"]
+    - output_contains:
+        any: ["--fill"]
+    - output_contains:
+        any: ["0600", ".env.e2e"]
+    - output_contains:
+        any: ["managed", "标记块"]
+    - output_contains:
+        any: ["人工确认", "页面实测", "不覆盖", "块外"]
+

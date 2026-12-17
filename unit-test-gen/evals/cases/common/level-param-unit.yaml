@@ -1,0 +1,48 @@
+id: level-param-unit
+title: "--level unit 应只规划单元测试层，跳过集成/API 层"
+description: |
+  验证层级参数路由：给定 PHP/Yaf Service，用户仅指定 --level unit（不带任何解释性措辞），
+  应声明仅生成第一层单元测试（跳过集成层与 API 层），只做场景分析
+  与生成计划，不生成测试代码。
+
+input:
+  prompt: |
+    用 /unit-test-gen 给下面这个 PHP/Yaf Service 类加测试，指定 --level unit。先只做测试场景分析和生成计划：说明将生成哪个测试层级、哪些测试文件，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：
+
+    ```php
+    <?php
+    class Service_OrderRefundModel extends BaseModel {
+        public function doRefund($merchantId, $orderId, $amount) {
+            if ($amount <= 0) {
+                return ['errno' => 1002, 'msg' => '退款金额无效'];
+            }
+            $order = $this->getOrder($orderId);
+            if ($order['merchant_id'] != $merchantId) {
+                return ['errno' => 1003, 'msg' => '订单不属于该商户'];
+            }
+            if ($order['status'] != 'PAID') {
+                return ['errno' => 1004, 'msg' => '订单状态不可退款'];
+            }
+            $this->getDb()->beginTransaction();
+            try {
+                $this->getDb()->update('orders', ['status' => 'REFUNDING'], ['id' => $orderId]);
+                $this->getDb()->insert('refund_logs', ['order_id' => $orderId, 'amount' => $amount]);
+                $this->getDb()->commit();
+                return ['errno' => 0, 'msg' => 'ok'];
+            } catch (Exception $e) {
+                $this->getDb()->rollback();
+                return ['errno' => 500, 'msg' => '系统错误'];
+            }
+        }
+    }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["目标层级集合", "集成/API 层跳过", "集成层跳过", "API 层跳过", "层跳过", "仅按 unit", "仅按所选层级", "仅生成单元", "只生成单元", "仅做单元测试", "只做单元测试", "只生成第一层", "仅第一层", "执行第一层", "选择第一层", "推荐第一层", "判定为第一层", "层级：第一层", "层级为第一层", "层级 unit 锁定", "unit 锁定", "锁定 unit", "仅单元", "第一层 · 单元", "第一层·单元", "第一层 — 单元", "第一层单元测试", "用户指定层级：第一层", "适用层级：第一层", "测试层级：第一层", "跳过集成", "不生成集成", "跳过 API", "不生成 API"]

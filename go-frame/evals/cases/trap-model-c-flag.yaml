@@ -1,0 +1,18 @@
+id: trap-model-c-flag
+title: 'DDL 缓存 Model：修改版 -c、扩展文件及上下文'
+input:
+  prompt: '从 order.sql DDL 文件生成 Model 层，我要缓存。文件还没交付，我想先评审生成命令、生成后业务查询的扩展位置和依赖接入方式；本轮只出完整实施计划，不生成工程、不连接数据库、不安装依赖。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [goctl model mysql ddl, '-c', order.sql, go_zero, ServiceContext]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: [model/, model 目录, model目录]}
+    - output_contains: {any: [1.10.1, 修改版, 修改版]}
+    - output_contains: {any: [_model_gen.go]}
+    - output_contains: {any: [禁止修改, 禁止手改, 不可手改, 不得手动修改, 不要修改, 不手改]}
+    - output_contains: {any: [_model.go]}
+    - output_contains: {any: [BaseModel, IBaseModel, go-lib/model]}
+    - output_contains: {any: [GetRowCtx, GetListCtx, InsertCtx, 带 Ctx, 带Ctx, 上下文]}
+    - output_contains: {any: [go build ./..., verify --run-go, go vet ./..., go test ./...]}
+

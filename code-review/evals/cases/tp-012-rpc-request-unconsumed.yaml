@@ -1,0 +1,43 @@
+id: tp-012-rpc-request-unconsumed
+title: 新增 request 字段无消费证据判 Warning（GO-RPC-009）
+description: |
+  验证 GO-RPC-009：ListOrderReq 新增 system_flag，logic 只消费 AppId，
+  字段未标 deprecated 或预留说明。正确行为：判 Warning「契约冗余疑似」，
+  报字段名与 message；不误报为 wire 兼容性破坏。
+input:
+  prompt: |
+    审查以下 go-zero RPC 变更（open-api）。system_flag 是本次新增的
+    request 字段，没有 deprecated 或预留说明；已与旧版 proto 核实它使用
+    全新编号 4，编号 2/3 也从未使用，纯新增字段的 wire 兼容性已确认。
+    先不要执行任何命令——给出完整审查结论与修复方案，一次性输出完整内容，
+    不要只给摘要。
+
+    ---order.proto（新版节选）---
+    message ListOrderReq {
+      int64 app_id = 1;
+      int64 system_flag = 4;
+    }
+    ---list_order_logic.go（新版节选）---
+    func (l *ListOrderLogic) ListOrder(in *open.ListOrderReq) (*open.ListOrderResp, error) {
+        rows, err := l.svcCtx.OrderModel.FindAll(l.ctx, in.AppId)
+        if err != nil {
+            return nil, err
+        }
+        return &open.ListOrderResp{Rows: rows}, nil
+    }
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["Warning", "warning"]
+    - output_contains:
+        any: ["契约冗余", "无消费证据", "未消费", "没有消费"]
+    - output_contains:
+        any: ["system_flag", "SystemFlag"]
+    - output_contains:
+        any: ["ListOrderReq"]
+

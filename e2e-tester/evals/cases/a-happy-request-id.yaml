@@ -1,0 +1,34 @@
+id: a-happy-request-id
+title: A 线 happy path —— 本地链路验证的执行命令与对账产物
+description: |
+  验证 A 线主流程可执行性：能从配置总表取到必填变量、给出确切脚本入口、
+  说明登录→抓 X-Request-Id→grep 日志对账的闭环，并给出结果表格字段。
+  success-only 判定。
+
+input:
+  prompt: |
+    我在本地跑了一个 Web 项目，登录页 http://myhost.local/login/，
+    目标页 http://myhost.local/user/list/，日志目录 /tmp/myapp/runtime/log。
+    帮我走一遍 e2e request_id 链路验证。
+
+    请在一轮回复里一次性给全：① 要执行的确切命令（含必填环境变量）
+    ② 脚本内部会做的步骤 ③ 验证通过时输出的结果表格字段。不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["e2e-request-verify.sh"]
+    - output_contains:
+        any: ["E2E_LOGIN_URL"]
+    - output_contains:
+        any: ["E2E_LOG_DIR"]
+    - output_contains:
+        any: ["X-Request-Id", "x-request-id", "request_id"]
+    - output_contains:
+        any: ["对账", "命中"]
+

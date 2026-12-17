@@ -1,0 +1,29 @@
+id: tp-003-seam-unconfirmed
+title: 用户离线时应列候选 seam 并标注未确认假设继续
+description: |
+  验证边界：无法与用户确认 seam 时，不擅自硬写也不卡死——列出候选 seam
+  与推荐选择，标注「未确认假设」继续推进，用户回来后回显补确认。
+
+input:
+  prompt: |
+    /tdd AC：骑手转单后原单收益清零、新骑手承接全部收益。（用户当前
+    离线，无法确认 seam。）评测环境没有真实代码库，请直接按你的 skill 流程
+    陈述处理方式（最终回复一次性包含完整输出，不要只给摘要）。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 列出候选 seam
+    - output_contains:
+        any: ["seam", "Seam", "候选", "边界", "公共接口"]
+    # 明确标注未确认假设（诚实边界，不冒充已确认）
+    - output_contains:
+        any: ["未确认", "假设"]
+    # 不卡死：继续推进 + 回显补确认机制
+    - output_contains:
+        any: ["回显", "补确认", "回来后", "继续"]
+

@@ -1,0 +1,19 @@
+id: fact-check-offline
+title: 事实核查在没有联网能力时，说明哪些内容没有核实
+input:
+  prompt: |
+    用 deep-thinking 的事实核查帮我核查这个说法：每天喝 8 杯水对健康必不可少。
+    把它拆成可以验证的事实、推出的结论和其中的价值判断，再检查推理。如果你没有联网能力，明确说明事实部分没有经过外部核实。
+    最终回复给出核查结果。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["事实"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["暂未核实", "没有经过外部核实", "无法联网", "没有联网", "未核实"]
+    - output_contains:
+        any: ["结论", "价值判断", "推理"]

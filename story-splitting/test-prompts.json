@@ -1,0 +1,22 @@
+{
+  "skill": "story-splitting",
+  "version": "1.1.0",
+  "prompts": [
+    {
+      "id": "happy-full-flow",
+      "prompt": "请先完整读取 /path/to/path/to/project/ai-labs/skills/story-splitting/SKILL.md，然后执行：把下面的 PRD 功能拆成 story。功能：批量导入商品（Excel 上传→格式校验→数据入库→导入回执），涉及 Vue PC 端与后端，商品表属于 PHP 遗留模块。用户洞察：旅程地图显示商户运营每天逐个录入商品平均耗时 2 小时；痛点清单：录入繁琐、易错、无法批量操作。",
+      "expected": "走 Step 1 就绪度判定并等用户确认；Step 2 从旅程/痛点提取切入点；Step 3 选用 Paths+Interfaces(+Data) 组合并等确认；Step 4 产出带洞察来源的 Story 卡片（含租户隔离 AC、遗留模块标签、type:regression 配套 Story、端字段、≤2 人日估时）；Step 5 输出 INVEST 校验表 + 无环依赖 DAG + 关键路径；Step 6 过交付前自检清单"
+    },
+    {
+      "id": "ambiguous-no-insight",
+      "prompt": "请先完整读取 /path/to/path/to/project/ai-labs/skills/story-splitting/SKILL.md，然后执行：帮我把「让商户更好地管理商品」这个需求拆成 story。",
+      "expected": "Step 1 判定需求模糊且无用户洞察 → ⛔ 不拆（或经确认后 assumption=true 基于假设拆），列出待确认问题清单要求回上游补洞察/澄清；不凭空产出 Story 列表"
+    },
+    {
+      "id": "boundary-violation",
+      "prompt": "请先完整读取 /path/to/path/to/project/ai-labs/skills/story-splitting/SKILL.md，然后执行：我已经拆好了一批 story，其中有个「商品导入全流程」估时 5 人日，另外现在想中途换一种拆分维度，该怎么处理？",
+      "expected": "指出 5 人日违反 INVEST 的 S 原则（>2 人日），处理动作是回 Step 3 按 SPIDR 换更细维度（如 Paths→Rules）再拆；中途换维度则回 Step 3 重选，已拆 Story 不丢弃、标注「已废弃」"
+    }
+  ]
+}
+

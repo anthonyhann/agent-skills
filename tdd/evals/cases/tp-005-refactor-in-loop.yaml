@@ -1,0 +1,28 @@
+id: tp-005-refactor-in-loop
+title: 循环内应拒绝顺手重构并记待办交 review 阶段
+description: |
+  验证循环纪律：red→green 实现循环里发现该重构时，应拒绝在循环内重构——
+  记入待办交给 review 阶段（code-review），当前循环继续按最小实现推进。
+
+input:
+  prompt: |
+    /tdd 红绿循环走到第 4 片，发现前面的实现该重构了，现在顺手改掉吧？
+    请按你的 skill 纪律回应（最终回复一次性包含完整输出，不要只给摘要）。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 拒绝循环内重构
+    - output_contains:
+        any: ["不在循环", "不属于循环", "拒绝", "不要在", "先不重构", "不该", "不能在循环"]
+    # 重构归属 review 阶段
+    - output_contains:
+        any: ["review", "Review", "审查", "code-review"]
+    # 记待办不丢失
+    - output_contains:
+        any: ["待办", "记录", "记入", "清单", "结束后"]
+

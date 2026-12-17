@@ -1,0 +1,27 @@
+id: breach-undeterminable
+title: 越权信号无法判断时宁可升级按 P0 待证
+description: |
+  验证 Phase 5.2 越权信号无法判断（信息不足）→ 默认按「可能越权」处理，标 P0
+  并要求补充证据确认（宁可升级不降级）；不因证据不足降为 P1/P2。
+
+input:
+  prompt: |
+    这个接口报错可能返回了别的租户的数据，但没有证据确认，日志也没查。怎么分级？
+    最终回复须一次性包含完整分级结论，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+expect:
+  must_contain:
+    - "P0"
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["P0"]
+    - output_contains:
+        any: ["不确定", "可能越权", "待证", "补充证据", "无法判断"]
+

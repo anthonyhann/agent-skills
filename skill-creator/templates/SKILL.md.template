@@ -1,0 +1,87 @@
+---
+name: {skill-name}
+description: |
+  {WHAT: 一句话描述 skill 的核心能力。}{CAPABILITY: 补充说明核心能力和支持范围}。触发词：{TRIGGERS: 逗号分隔的关键词，包含中英文、口语表达、缩写、系统名词、命令斜杠等，覆盖用户所有可能的触发说法}。明确指令：{SLASH_CMD: /xxx 命令，说明直接触发时执行什么}。Do NOT use for {NOT: 看似相关但不该触发的场景，用顿号分隔}。
+---
+
+# {Skill 显示名称}
+
+> {1-2 句话：对已触发 agent 的上下文介绍。说明这个 skill 的模式和价值。}
+
+## 输入与前置条件
+
+- 输入：{必填参数}
+- 可选：{可选参数}
+- 依赖：{CLI/MCP/环境}
+
+依赖缺失时不得静默继续，需提示安装或降级路径。
+
+## 核心流程（按模式填充）
+
+{插入对应的 P1-P5 模板内容}
+
+## Checkpoint（强制）
+
+```markdown
+## Checkpoint
+- 当前阶段：{phase}
+- 完成状态：{pass|fail}
+- 风险：{最多3条}
+- 下一步：{动作}
+```
+
+## 输出格式
+
+ALWAYS use this exact template:
+
+```{format}
+{输出模板示例}
+```
+
+## 异常处理
+
+| 场景 | 处理 |
+| --- | --- |
+| {输入缺失} | {提示用户提供} |
+| {工具不可用} | {fallback 方案} |
+| {输出校验失败} | {重试/修正/报错} |
+
+## 诚实边界
+
+- 本 skill **做不到**：{明确列出 2-4 条能力边界}
+- 信息不足时不做臆断：{哪些字段缺失时必须先追问}
+- 低信息降级策略：
+  1. 缺关键输入 → 先追问，不直接生成结果
+  2. 依赖不可用 → 给出保守 fallback，并标注结果置信度
+  3. 约束来源不明确 → 暂停执行，等待用户确认规则来源
+
+## 交付摘要（强制）
+
+```markdown
+Skill: {name}
+模式: P{N}（{模式名}）
+验证: PASS/FAIL
+评测: {score}/40
+```
+
+## 资源文件
+
+| 文件 | 内容 | 何时读取 |
+| --- | --- | --- |
+| [references/{file}](references/{file}) | {描述} | {何时需要读取} |
+
+<!--
+TEMPLATE NOTES（生成时删除）:
+
+1. description 的结构必须保留：WHAT / CAPABILITY / TRIGGERS / SLASH_CMD / NOT
+2. description 要"略带攻击性"，防 under-trigger
+3. 触发词（TRIGGERS）合并了原 WHEN，写法：逗号分隔，包含中英文、口语表达、缩写、系统名词、命令斜杠，例如"查日志、ES 查询、排查问题、kibana、myt-es-stats-kibana、/myt-api-es-check"
+4. 明确指令（SLASH_CMD）写法：/xxx 格式，说明直接触发时的行为，例如"/myt-api-es-check（直接触发本 skill，立即进入日志排查流程）"
+5. Do NOT use for（NOT）写法：用顿号分隔不触发的场景，例如"仅做规范 lint、仅做效果优化评分"
+6. SKILL.md 不超过 500 行；超过时拆分到 references/
+7. 每个步骤必须有明确的输入/输出
+8. 关键决策点标注"等用户确认"
+9. 用中文写正文，代码/命令保持英文
+10. 删除所有 TEMPLATE NOTES 注释后再交付
+11. 诚实边界必须保留，不可删除
+-->

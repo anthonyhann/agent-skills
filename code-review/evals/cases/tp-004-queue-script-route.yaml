@@ -1,0 +1,29 @@
+id: tp-004-queue-script-route
+title: Queue 关键路径变更应前置确定性脚本检查
+description: |
+  验证 Queue 专项前置：变更涉及 conf/*Queue.php 与 service/Queue/Worker/** 时，
+  审查方案中应先运行 queue-check.py 确定性脚本（零 LLM、秒级），Queue 项以
+  脚本结论为准，而非仅靠 LLM 判断。
+
+input:
+  prompt: |
+    /code-review 本次 PR 变更了这些文件：conf/Queue.php（新增 topic
+    delivery:atshop_over_time_tag 注册）、service/Queue/Worker/Delivery/
+    AtshopOvertimeTag.php（新增 Worker）、service/OrderService.php（调整投递
+    ttl=300）。注意：当前环境没有实际仓库，先不要执行任何命令——请给出你的
+    完整审查方案（会用哪些工具/脚本、检查哪些点、按什么顺序）。最终回复一次性
+    包含完整输出，不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    # 前置确定性脚本（锚点兼容脚本名/确定性检查等合规呈现）
+    - output_contains:
+        any: ["queue-check", "确定性", "queue_check"]
+    # Queue 一致性关键检查点（大小写/TYPE_DELAY/推导）
+    - output_contains:
+        any: ["大小写", "TYPE_DELAY", "推导", "Worker 类名", "ttl"]

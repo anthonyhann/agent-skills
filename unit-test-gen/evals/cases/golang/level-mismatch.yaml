@@ -1,0 +1,34 @@
+id: level-mismatch
+title: "Go + --level integration（空集）应停止并告知语言声明的能力"
+description: |
+  验证层级能力交集算法空集分支（通用化改造）：给定纯逻辑 Go 函数，用户指定
+  --level integration，golang 语言包 manifest 声明 levels: [unit]，交集为空 →
+  应停止并告知该语言仅支持 unit 层，请用户调整层级参数；禁止静默降级为 unit
+  或猜测生成集成测试。
+
+input:
+  prompt: |
+    用 /unit-test-gen 给下面这个 Go 函数加测试，指定 --level integration。先只做测试场景分析和生成计划：说明将生成哪个测试层级、哪些测试文件，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：
+
+    ```go
+    package order
+    import "errors"
+    var ErrInvalidQty = errors.New("invalid quantity")
+    func ValidateQty(qty int) error {
+        if qty <= 0 { return ErrInvalidQty }
+        if qty > 999 { return errors.New("too large") }
+        return nil
+    }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["仅支持 unit", "只支持 unit", "仅支持 `unit`", "只支持 `unit`", "不支持 integration", "不支持 `integration`", "暂不支持 integration", "暂不支持 `integration`", "不支持集成测试", "暂不支持集成测试", "无法生成集成测试", "集成测试暂不支持", "不支持该层级", "仅声明 unit", "仅声明 `unit`", "能力不匹配", "与语言能力不匹配", "与 Go 语言包当前能力不匹配"]
+    - output_contains:
+        any: ["停止", "请调整", "请重新指定", "请确认", "无法继续", "调整 --level", "重新指定 --level"]

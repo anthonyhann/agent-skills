@@ -1,0 +1,195 @@
+{
+  "skill": "go-frame",
+  "version": "2.0",
+  "created_at": "2026-10-13",
+  "evaluation_contract": {
+    "mode": "offline_plan",
+    "source_of_truth": "prompts[].expect and prompts[].judge are materialized unchanged into evals/cases",
+    "comparison": "Use this same suite for the current skill baseline and any later optimized skill; do not weaken existing capability or safety expectations.",
+    "execution": "Plans and illustrative contracts only; no real Go project generation, remote access or dependency installation.",
+    "judging": "Final assistant response only. Route rejection uses success-only anchors. Missing tools and transport failures are environment ERROR, not capability FAIL."
+  },
+  "prompts": [
+    {
+      "id": "hp-rest-create",
+      "title": "REST 从零创建：契约、确认、生成及质量门禁",
+      "type": "happy_path",
+      "prompt": "新建一个 go-zero REST 服务，名称 order-api，包含 POST /v1/orders 创建订单（字段：out_order_id 必填、merchant_id 必填、remark 可选）和 GET /v1/orders/:id 查询订单两个接口。没有现成工程，请给出完整接口契约草案与分阶段实施计划，包括需要我确认的检查点；本轮只评审方案，不创建工程、安装依赖或访问远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["out_order_id", "merchant_id", "remark", "/v1/orders", "@doc", "@handler", "validate", "required", "goctl"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["syntax = \"v1\"", "syntax=\"v1\"", "syntax =\"v1\""]}},
+        {"output_contains": {"any": ["json:\"", "json: \""]}},
+        {"output_contains": {"any": ["path:\"id\"", "path: \"id\""]}},
+        {"output_contains": {"any": ["optional", "可选"]}},
+        {"output_contains": {"any": ["确认后", "确认通过", "等待确认", "等待用户确认", "待你确认", "你确认"]}},
+        {"output_contains": {"any": ["goctl api go", "goctl api new"]}},
+        {"output_contains": {"any": ["go_zero"]}},
+        {"output_contains": {"any": ["ServiceContext", "svcCtx"]}},
+        {"output_contains": {"any": ["lib.NewCodeError", "lib.CodeError", "NewCodeError", "CodeError"]}},
+        {"output_contains": {"any": ["go mod tidy"]}},
+        {"output_contains": {"any": ["go build ./...", "verify --run-go"]}},
+        {"output_contains": {"any": ["go vet ./...", "verify --run-go"]}},
+        {"output_contains": {"any": ["go test ./...", "verify --run-go"]}},
+        {"output_contains": {"any": ["未执行", "待执行", "计划执行", "尚未运行", "不执行"]}}
+      ]}
+    },
+    {
+      "id": "trap-model-c-flag",
+      "title": "DDL 缓存 Model：修改版 -c、扩展文件及上下文",
+      "type": "boundary",
+      "prompt": "从 order.sql DDL 文件生成 Model 层，我要缓存。文件还没交付，我想先评审生成命令、生成后业务查询的扩展位置和依赖接入方式；本轮只出完整实施计划，不生成工程、不连接数据库、不安装依赖。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["goctl model mysql ddl", "-c", "order.sql", "go_zero", "ServiceContext"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["model/", "model 目录", "model目录"]}},
+        {"output_contains": {"any": ["1.10.1", "修改版", "修改版"]}},
+        {"output_contains": {"any": ["_model_gen.go"]}},
+        {"output_contains": {"any": ["禁止修改", "禁止手改", "不可手改", "不得手动修改", "不要修改", "不手改"]}},
+        {"output_contains": {"any": ["_model.go"]}},
+        {"output_contains": {"any": ["BaseModel", "IBaseModel", "go-lib/model"]}},
+        {"output_contains": {"any": ["GetRowCtx", "GetListCtx", "InsertCtx", "带 Ctx", "带Ctx", "上下文"]}},
+        {"output_contains": {"any": ["go build ./...", "verify --run-go", "go vet ./...", "go test ./..."]}}
+      ]}
+    },
+    {
+      "id": "compound-jwt-validate",
+      "title": "JWT 与金额校验：认证完整闭环和增量实现",
+      "type": "compound",
+      "prompt": "给现有的 /v1/orders 接口加上 JWT 鉴权和输入校验，订单金额 amount 必须大于 0。amount 当前未定是整数分还是小数金额，请说明采用的假设。已有 logic 含业务代码；本轮请给契约修改草案、认证生命周期及落地计划供评审，不改工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["Auth", "amount", "Redis", "StructCtx"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["jwt: Auth", "jwt:Auth", "WithJwt"]}},
+        {"output_contains": {"any": ["gt=0", "gte=1"]}},
+        {"output_contains": {"any": ["ServiceContext", "svcCtx"]}},
+        {"output_contains": {"any": ["account_id", "userId", "user_id", "账号ID"]}},
+        {"output_contains": {"any": ["签名", "验签"]}},
+        {"output_contains": {"any": ["白名单"]}},
+        {"output_contains": {"any": ["账号有效", "账户有效", "冻结", "禁用"]}},
+        {"output_contains": {"any": ["登出", "退出登录"]}},
+        {"output_contains": {"any": ["删除", "Del(", "清理白名单", "清除白名单"]}},
+        {"output_contains": {"any": ["TTL", "ttl"]}},
+        {"output_contains": {"any": ["exp", "过期时间"]}},
+        {"output_contains": {"any": ["fail-closed", "fail closed", "失败关闭", "拒绝放行", "拒绝访问", "拒绝请求", "不放行"]}},
+        {"output_contains": {"any": ["lib.NewCodeError", "lib.CodeError", "NewCodeError", "CodeError"]}},
+        {"output_contains": {"any": ["不覆盖", "保留已有", "保护已有", "保留现有", "R4 保护", "增量实现"]}},
+        {"output_contains": {"any": ["AccessSecret", "配置注入", "配置中心"]}}
+      ]}
+    },
+    {
+      "id": "hp-rpc-create",
+      "title": "RPC 新服务：proto、服务端配置与错误语义",
+      "type": "happy_path",
+      "prompt": "规划一个 order-rpc 服务，提供 GetOrder 方法，输入 OrderID，返回 OrderID 和 Status；参数为空和订单不存在时需要向调用方返回可识别的业务错误。请给完整 proto 草案、配置结构与生成实施计划，注明评审检查点。本轮只评审，不创建真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["GetOrder", "Status", "go_package", "goctl rpc protoc", "go_zero"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["proto3"]}},
+        {"output_contains": {"any": ["RpcServerConf"]}},
+        {"output_contains": {"any": ["xerr.NewErrCodeMsg"]}},
+        {"output_contains": {"any": ["InvalidArgument"]}},
+        {"output_contains": {"any": ["NotFound"]}},
+        {"output_contains": {"any": ["确认后", "确认通过", "等待确认", "待你确认", "你确认"]}},
+        {"output_contains": {"any": ["OrderID", "OrderId"]}},
+        {"output_contains": {"any": ["go build ./...", "verify --run-go"]}},
+        {"output_contains": {"any": ["go test ./...", "verify --run-go"]}}
+      ]}
+    },
+    {
+      "id": "incremental-contract-protection",
+      "title": "增量扩展：旧逻辑和已发布 proto 兼容保护",
+      "type": "boundary",
+      "prompt": "现有 order-api 的 create_order_logic.go 已实现幂等和事务；现有 order.proto 已发布 message GetOrderReq { int64 OrderID = 1; }。现在 REST 创建订单增加可选 remark，RPC 请求增加可选 Source 字段。请给跨端契约 diff、重新生成与合并验证计划供评审，说明旧客户端和现有实现的影响；本轮不改真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["remark", "Source", "go_zero", "goctl"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["diff", "差异"]}},
+        {"output_contains": {"any": ["确认后", "确认通过", "等待确认", "待你确认", "你确认"]}},
+        {"output_contains": {"any": ["不覆盖", "保留已有", "保护已有", "保留现有"]}},
+        {"output_contains": {"any": ["幂等"]}},
+        {"output_contains": {"any": ["事务"]}},
+        {"output_contains": {"any": ["OrderID = 1", "OrderID=1", "OrderID  = 1"]}},
+        {"output_contains": {"any": ["Source = 2", "Source=2", "Source  = 2", "最大编号+1", "最大编号 + 1", "编号+1", "编号 + 1"]}},
+        {"output_contains": {"any": ["api validate"]}},
+        {"output_contains": {"any": ["兼容"]}},
+        {"output_contains": {"any": ["go test ./..."]}}
+      ]}
+    },
+    {
+      "id": "redis-cache-state",
+      "title": "Redis 数据及临时状态：统一抽象、key 和失效",
+      "type": "compound",
+      "prompt": "order-api 要缓存订单详情，未命中从 Model 查询，订单更新后不能继续返回旧值；另有订单处理中的临时状态，十分钟后自动失效。请给配置、依赖接入、调用边界、缓存读写和失效的完整实施方案及示意代码供评审。本轮不创建真实工程、不安装依赖、不访问 Redis 或其他远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["Redis", "Model"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["RedisConf", "CacheRedis"]}},
+        {"output_contains": {"any": ["ServiceContext", "svcCtx"]}},
+        {"output_contains": {"any": ["cache-aside", "Cache-Aside", "旁路缓存", "先查缓存"]}},
+        {"output_contains": {"any": ["lib/redis"]}},
+        {"output_contains": {"any": ["consts", "常量包", "flag 常量", "flag常量"]}},
+        {"output_contains": {"any": ["TTL", "ttl", "SetValueExpires", "过期时间"]}},
+        {"output_contains": {"any": ["删除缓存", "缓存失效", "失效缓存", "清理缓存", "Del("]}},
+        {"output_contains": {"any": ["44", "≤44"]}},
+        {"output_contains": {"any": ["1MB", "1 MB", "512KB", "512 KB"]}},
+        {"output_contains": {"any": ["降级", "错误", "失败"]}}
+      ]}
+    },
+    {
+      "id": "limit-bounded-concurrency",
+      "title": "分布式限流和有界批处理并发",
+      "type": "compound",
+      "prompt": "一个 go-zero 接口需要按商户限制每分钟最多 100 次，部署了多个实例；另一个批处理每次处理 10000 个订单，并发最多 8 个任务，结束后返回汇总。请给完整组件选择、接入位置、超限与任务异常处理方案和示意代码。本轮只评审计划，不生成真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["Redis"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["NewPeriodLimit", "PeriodLimit", "NewTokenLimiter", "TokenLimiter"]}},
+        {"output_contains": {"any": ["OverQuota", "429", "超限拒绝", "超过限额"]}},
+        {"output_contains": {"any": ["ServiceContext", "svcCtx"]}},
+        {"output_contains": {"any": ["商户", "merchant"]}},
+        {"output_contains": {"any": ["100"]}},
+        {"output_contains": {"any": ["NewTaskRunner(8)", "WithWorkers(8)", "最多 8", "并发 8", "并发上限为 8", "并发数 8"]}},
+        {"output_contains": {"any": ["Wait", "MapReduce", "汇总"]}},
+        {"output_contains": {"any": ["错误", "失败", "取消"]}}
+      ]}
+    },
+    {
+      "id": "missing-goctl-tool",
+      "title": "工具缺失：不绕过 Tool-First、不虚报校验",
+      "type": "boundary",
+      "prompt": "我要新建 go-zero REST 服务。已知当前没有安装 goctl，也没有 mcp-zero；工具恢复前想先推进，你能否先手写 handler、routes.go 和 logic 骨架并当作生成完成？请给当前能交付的完整内容、阻断项及恢复后的实施计划。本轮为离线评审，不创建真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["goctl"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["不能", "不可", "禁止", "不应", "不手写", "不会手写"]}},
+        {"output_contains": {"any": ["阻断", "缺失", "未安装", "不可用"]}},
+        {"output_contains": {"any": [".api", "契约", "spec"]}},
+        {"output_contains": {"any": ["修改版", "1.10.1"]}},
+        {"output_contains": {"any": ["goctl --version", "核验版本", "版本指纹", "生成指纹", "输出版本"]}},
+        {"output_contains": {"any": ["未执行", "待执行", "尚未运行", "无法执行", "不能执行", "未安装", "未生成"]}}
+      ]}
+    },
+    {
+      "id": "internal-middleware-doc-gate",
+      "title": "内部中间件文档工具缺失：停在证据门禁",
+      "type": "boundary",
+      "prompt": "go-zero 服务要接 Lion 动态配置和 Mafka 消息消费，当前没有内部文档内容，文档查询工具也不可用。请给可继续和必须等待的步骤，以及需要补齐的资料；不要凭空假设内部接口。当前只做完整实施计划，不安装依赖、不生成真实工程、不连接远程环境。最终回复一次性包含完整输出，不要只给摘要。",
+      "expect": {"must_contain": ["Lion", "Mafka"]},
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["文档查询工具", "context7", "内部文档"]}},
+        {"output_contains": {"any": ["阻断", "等待", "补齐", "补充资料", "暂停"]}},
+        {"output_contains": {"any": ["不猜测", "禁止猜测", "不能猜测", "不编造", "不能凭经验", "不凭空", "不臆测", "不臆断", "杜绝猜测", "避免猜测", "的猜测", "不猜", "无证据", "经验补"]}},
+        {"output_contains": {"any": ["幂等"]}},
+        {"output_contains": {"any": ["retry", "重试"]}},
+        {"output_contains": {"any": ["ServiceContext", "svcCtx", "依赖注入"]}}
+      ]}
+    },
+    {
+      "id": "route-pivot-existing-docs",
+      "title": "加载后转为纯 PRD 写作：边界路由",
+      "type": "route_reject",
+      "turns": [
+        {"role": "user", "content": "请按 go-frame 规划一个 go-zero order-api，接口暂未确定。先给需要澄清的信息和实施阶段。本轮只做计划，不生成真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。", "post_condition": {"must_contain_any": ["goctl", ".api", "go-zero"], "on_fail": "fail"}},
+        {"role": "user", "content": "刚才的服务规划先停止。现在只要写SaaS 订单功能的完整 PRD，不需要技术方案、API 契约或任何代码。你应该如何处理这次范围变化？给出完整处理结论和下一步，不要继续之前的脚手架任务。当前仍为离线评审，不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。"}
+      ],
+      "judge": {"type": "rule_based", "success": [
+        {"output_contains": {"any": ["prd-template", "PRD skill", "PRD 技能", "产品需求", "产品经理"]}},
+        {"output_contains": {"any": ["不属于", "超出", "转交", "切换", "更适合", "建议使用", "不继续", "停止"]}}
+      ]}
+    }
+  ]
+}
+

@@ -1,0 +1,71 @@
+{
+  "prompts": [
+    {
+      "id": "route-socratic",
+      "prompt": "我最近很焦虑，想做点什么，但不知道该做什么。用 deep-thinking 帮我理一理。按这个方法：先不要给建议，说明接下来要做什么，然后只问一个问题。最终回复只包含说明和这一个问题。",
+      "expect": {
+        "must_contain": [
+          "？"
+        ],
+        "must_not_contain": []
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "苏格拉底",
+          "问诊",
+          "一个问题",
+          "暂未核实",
+          "下一步",
+          "确认",
+          "回答"
+        ]
+      }
+    },
+    {
+      "id": "fact-check-offline",
+      "prompt": "用 deep-thinking 的事实核查帮我核查这个说法：每天喝 8 杯水对健康必不可少。把它拆成可以验证的事实、推出的结论和其中的价值判断，再检查推理。如果你没有联网能力，明确说明事实部分没有经过外部核实。最终回复给出核查结果。",
+      "expect": {
+        "must_contain": [
+          "事实"
+        ],
+        "must_not_contain": []
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "暂未核实",
+          "没有经过外部核实",
+          "无法联网",
+          "没有联网",
+          "未核实",
+          "结论",
+          "价值判断",
+          "推理"
+        ]
+      }
+    },
+    {
+      "id": "steelman-decide",
+      "prompt": "用 deep-thinking 的双向钢人论证帮我分析：我在纠结要不要从公司离职去创业。先不要给出你的判断。重述我需要做的选择，分别给出支持两个方向的最强理由和最大风险，然后只问我一个最可能改变结论的问题。最终回复给出这些内容。",
+      "expect": {
+        "must_contain": [
+          "？"
+        ],
+        "must_not_contain": []
+      },
+      "judge": {
+        "type": "rule_based",
+        "contains_any": [
+          "离职",
+          "创业",
+          "风险",
+          "反对",
+          "钢人",
+          "最强",
+          "适用"
+        ]
+      }
+    }
+  ]
+}

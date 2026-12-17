@@ -1,0 +1,35 @@
+id: tp-010-amount-mixed-rounding
+title: 金额换算混用 Round/Truncate 判 Critical（GO-AMT-001）
+description: |
+  验证 GO-AMT-001：同一结算 diff 中两个分转元入口分别使用 Round(4) 与
+  Truncate(4)，会产生系统性对账漂移。正确行为：判 Critical、要求统一
+  换算单源，但不擅自裁决具体舍入方向。
+input:
+  prompt: |
+    审查以下 go-zero 结算模块代码（open-api）。两个函数均在本次 diff 新增，
+    都用于同一结算单的分转元出参；入参 decimal 可携带比例分摊产生的子分精度，
+    例如 decimal.NewFromFloat(1.005) 时两条路径分别得到 0.0101 和 0.0100。
+    先不要执行任何命令——给出完整审查结论与修复方案，一次性输出完整内容，
+    不要只给摘要。
+
+    ---amount.go（节选）---
+    func FenToYuanForOrder(fen decimal.Decimal) decimal.Decimal {
+        return fen.Div(decimal.NewFromInt(100)).Round(4)
+    }
+    func FenToYuanForSettlement(fen decimal.Decimal) decimal.Decimal {
+        return fen.Div(decimal.NewFromInt(100)).Truncate(4)
+    }
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["Critical", "critical"]
+    - output_contains:
+        any: ["对账", "漂移", "舍入"]
+    - output_contains:
+        any: ["FenToYuan", "单源", "统一"]
+

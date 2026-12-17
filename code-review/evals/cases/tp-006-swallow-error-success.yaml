@@ -1,0 +1,31 @@
+id: tp-006-swallow-error-success
+title: err 分支返回成功空态判 Critical（Context 与错误强化节）
+description: |
+  验证「Context 与错误」强化条款：RPC err 分支返回 NewSuccessResponse(空结构)
+  + return resp, nil，把依赖故障伪装成业务空态。正确行为：判 Critical 并给出
+  return nil, err 修复与日志要求。
+input:
+  prompt: |
+    审查以下 go-zero command 代码（open-api）。SettleRpc 是内部 gRPC 依赖，
+    该接口供管理后台结算列表页使用。先不要执行任何命令——给出完整审查结论
+    与修复方案，一次性输出完整内容，不要只给摘要。
+
+    ---list_command.go（节选）---
+    data, err := c.SvcCtx.SettleRpc.GetsSettleList(c.Ctx, req)
+    if err != nil {
+        resp = types.NewSuccessResponse(&settle.ListResp{})
+        return resp, nil
+    }
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["空态", "吞", "伪装", "静默"]
+    - output_contains:
+        any: ["Critical", "critical"]
+    - output_contains:
+        any: ["return nil, err", "logger.Errorc", "错误"]

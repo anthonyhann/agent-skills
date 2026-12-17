@@ -1,0 +1,46 @@
+schema_version: v1alpha1
+
+environment:
+  type: none
+
+skills:
+  - source: local_path
+    path: .
+
+# skill-up 0.10 stages scripts/ but excludes evals/. The reviewed custom
+# transport is used instead of builtin claude_code to prevent auth => FAIL.
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 evals/scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - evals/scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    - evals/cases/hp-rest-create.yaml
+    - evals/cases/trap-model-c-flag.yaml
+    - evals/cases/compound-jwt-validate.yaml
+    - evals/cases/hp-rpc-create.yaml
+    - evals/cases/incremental-contract-protection.yaml
+    - evals/cases/redis-cache-state.yaml
+    - evals/cases/limit-bounded-concurrency.yaml
+    - evals/cases/missing-goctl-tool.yaml
+    - evals/cases/internal-middleware-doc-gate.yaml
+    - evals/cases/route-pivot-existing-docs.yaml
+  defaults:
+    timeout_seconds: 600
+    max_turns: 6
+    retry_policy:
+      max_retries: 0
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]
+

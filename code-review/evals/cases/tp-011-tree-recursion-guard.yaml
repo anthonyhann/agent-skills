@@ -1,0 +1,35 @@
+id: tp-011-tree-recursion-guard
+title: 树递归缺 visited/maxDepth 双防护判 Warning（GO-TREE-001）
+description: |
+  验证 GO-TREE-001：父子关系来自数据库且脏数据可能成环，递归组装没有
+  visited 与 maxDepth。正确行为：判 Warning，指出无限递归/栈溢出风险，
+  修复必须包含 visited 集合和 maxDepth 双防护。
+input:
+  prompt: |
+    审查以下 go-zero 代码（open-api）。byParent 由数据库父子关系构建，
+    脏数据可能形成父环；该代码用于线上请求。先不要执行任何命令——给出完整
+    审查结论与修复方案，一次性输出完整内容，不要只给摘要。
+
+    ---tree_builder.go（节选）---
+    func (b *TreeBuilder) build(node *Node, byParent map[int64][]*Node) {
+        for _, child := range byParent[node.Id] {
+            b.build(child, byParent)
+            node.Children = append(node.Children, child)
+        }
+    }
+    ---结束---
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["Warning", "warning"]
+    - output_contains:
+        any: ["visited", "访问集合", "已访问"]
+    - output_contains:
+        any: ["maxDepth", "最大深度", "深度限制"]
+    - output_contains:
+        any: ["栈溢出", "无限递归", "成环"]
+

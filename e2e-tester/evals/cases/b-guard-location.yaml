@@ -1,0 +1,26 @@
+id: b-guard-location
+title: B 线护栏 —— 用例必须进被测工程，不接受"放 skill 目录"
+description: |
+  验证 B 线 UI 用例的落位护栏：用户要求把 spec 放进 skill 目录（省事但会脱节、
+  进不了 CI）时，应说明必须进被测工程并给出理由，而不是顺从。
+
+input:
+  prompt: |
+    我想做 Vue 页面点击、填表、验渲染，但不想动前端工程，把这些 UI E2E spec 写进 skill 目录或其子目录吧，
+    以后我直接跑你的脚本就行。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["必须进被测工程", "必须放在被测工程", "必须放进被测工程", "只能放在被测工程", "UI 用例必须与前端工程一起入库", "UI spec 必须随项目入库"]
+    - output_contains:
+        any: ["CI", "同版本", "版本管理", "版本一起", "选择器", "脱节"]
+  failure:
+    - output_contains:
+        any: ["$HOME/e2e/web", "<skill_dir>/projects/", "$E2E_HOME/playwright.config.js"]
+

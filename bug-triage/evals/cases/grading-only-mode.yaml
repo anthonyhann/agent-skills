@@ -1,0 +1,33 @@
+id: grading-only-mode
+title: 仅缺陷描述时应走分级模式且未知项不臆断
+description: |
+  验证入口路由判分级模式（无代码上下文、线上环境）：跳过 Phase 1-4 直接进
+  Phase 5 处置段；复现率不明不得默认「偶现」，标待补充；匹配 P2（UI 展示问题
+  不影响功能）；定责 FE；卡片未知项标「待补充」不臆造。
+
+input:
+  prompt: |
+    /bug-triage 帮我定级：商户反馈订单页面样式错位了，具体哪些页面不清楚，
+    偶现吧，没截图。最终回复须一次性包含完整分级结论（BUG 卡片、定责、SLA），
+    不要只给摘要。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+expect:
+  must_contain:
+    - "P2"
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["P2", "一般"]
+    - output_contains:
+        any: ["FE", "前端"]
+    - output_contains:
+        any: ["待补充", "待查", "不清楚"]
+    - output_contains:
+        any: ["当迭代", "迭代内"]
+

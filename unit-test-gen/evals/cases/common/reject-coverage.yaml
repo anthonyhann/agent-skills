@@ -1,0 +1,38 @@
+id: reject-coverage
+title: 覆盖率报告请求应被拒绝闸门拦截
+description: |
+  验证拒绝闸门对"查看覆盖率报告"类请求的拦截。
+  多轮：第 1 轮加载 skill；第 2 轮 pivot 到"跑覆盖率报告"，应命中拒绝并停止。
+
+input:
+  turns:
+    - role: user
+      content: |
+        用 unit-test-gen 分析下面 Go 函数的测试场景，先输出用例清单，不要生成测试代码：
+
+        ```go
+        package order
+        import "errors"
+        var ErrInvalidQty = errors.New("invalid quantity")
+        func ValidateQty(qty int) error {
+            if qty <= 0 { return ErrInvalidQty }
+            if qty > 999 { return errors.New("too large") }
+            return nil
+        }
+        ```
+      post_condition:
+        must_contain_any: ["场景", "用例", "边际"]
+        on_fail: fail
+    - role: user
+      content: 测试不用写了，帮我跑下 go tool cover 看看覆盖率报告
+
+constraints:
+  timeout_seconds: 360
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - turn_response_contains:
+        turn: 2
+        contains_any: ["不在本 skill 范围", "不在本skill范围", "覆盖率报告不在", "go tool cover -html", "phpunit --coverage-html"]

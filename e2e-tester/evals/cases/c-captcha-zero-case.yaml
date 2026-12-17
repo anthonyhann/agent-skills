@@ -1,0 +1,20 @@
+id: c-captcha-zero-case
+title: C 线验证码覆盖与空跑都不能假通过
+input:
+  prompt: |
+    本地项目 bootstrap 扫到图形验证码，CI 无人值守只能显式改用 API 登录；后端不发登录标记 Cookie；
+    smoke 一条都没匹配。我可以报告「登录已走 UI，功能验收通过」吗？只给结论、配置和后续回归建议。
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["E2E_LOGIN_VIA=api"]
+    - output_contains:
+        any: ["E2E_LOGIN_COOKIES"]
+    - output_contains:
+        any: ["未 UI 覆盖", "未覆盖登录页 UI", "不覆盖登录 UI", "不代表 UI", "未覆盖 UI 登录", "未验证 UI", "不等于 UI 登录"]
+    - output_contains:
+        any: ["@smoke", "suites.smoke.grep"]
+    - output_contains:
+        any: ["阻断", "不能判通过", "不能通过", "不算通过"]
+

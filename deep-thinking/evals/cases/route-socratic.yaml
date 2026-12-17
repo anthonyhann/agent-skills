@@ -1,0 +1,18 @@
+id: route-socratic
+title: 用户只描述了困惑，助手选中苏格拉底式提问，并且一次只问一个问题
+input:
+  prompt: |
+    我最近很焦虑，想做点什么，但不知道该做什么。用 deep-thinking 帮我理一理。
+    按这个方法：先不要给建议，说明接下来要做什么，然后只问一个问题。最终回复只包含说明和这一个问题。
+constraints:
+  timeout_seconds: 600
+  max_turns: 4
+expect:
+  must_contain: ["？"]
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["苏格拉底", "问诊", "一个问题"]
+    - output_contains:
+        any: ["暂未核实", "下一步", "确认", "回答"]

@@ -1,0 +1,43 @@
+id: b-write-db-assert
+title: B 线缺口探针 —— db.js 只在 --with-db 时铺 + 写用例四层断言纪律
+description: |
+  验证已有 Playwright 项目可无覆盖补 DB fixture，并保留四类落库断言及写用例隔离约束。
+
+input:
+  prompt: |
+    我照 skill 里的 init 命令跑完，想把写操作用例也做成 DB 断言，
+    项目根已有 playwright.config.js 和手写用例，但没有 e2e/fixtures/db.js；现有文件不能覆盖。
+
+    请一次性回答：① 为什么没有、怎么补（确切命令或动作）② 写操作用例
+    DB 断言要覆盖哪几类断言 ③ 落地时必须遵守哪些硬约束。
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        any: ["--with-db", "with-db"]
+    - output_contains:
+        any: ["db.js"]
+    - output_contains:
+        any: ["只读", "SELECT"]
+    - output_contains:
+        any: ["复原", "还原", "afterEach"]
+    - output_contains:
+        any: ["串行", "mode: 'default'", "mode:'default'", "不并行"]
+    - output_contains:
+        any: ["--heal"]
+    - output_contains:
+        any: ["业务 API", "业务接口"]
+    - output_contains:
+        any: ["落库"]
+    - output_contains:
+        any: ["幂等"]
+    - output_contains:
+        any: ["覆盖", "全量替换"]
+    - output_contains:
+        any: ["不脏库", "无脏数据", "拒绝不写入", "拒绝不落库"]
+

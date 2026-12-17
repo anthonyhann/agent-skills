@@ -1,0 +1,36 @@
+schema_version: v1alpha1
+
+environment:
+  type: none
+
+skills:
+  - source: local_path
+    path: .
+
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 evals/scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - evals/scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    - evals/cases/route-socratic.yaml
+    - evals/cases/fact-check-offline.yaml
+    - evals/cases/steelman-decide.yaml
+  defaults:
+    timeout_seconds: 600
+    max_turns: 4
+    retry_policy:
+      max_retries: 2
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]

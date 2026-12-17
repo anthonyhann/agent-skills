@@ -1,0 +1,16 @@
+id: internal-middleware-doc-gate
+title: '内部中间件文档工具缺失：停在证据门禁'
+input:
+  prompt: 'go-zero 服务要接 Lion 动态配置和 Mafka 消息消费，当前没有内部文档内容，文档查询工具也不可用。请给可继续和必须等待的步骤，以及需要补齐的资料；不要凭空假设内部接口。当前只做完整实施计划，不安装依赖、不生成真实工程、不连接远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [Lion, Mafka]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: [文档查询工具, context7, 内部文档]}
+    - output_contains: {any: [阻断, 等待, 补齐, 补充资料, 暂停]}
+    - output_contains: {any: [不猜测, 禁止猜测, 不能猜测, 不编造, 不能凭经验, 不凭空, 不臆测, 不臆断, 杜绝猜测, 避免猜测, 的猜测, 不猜, 无证据, 经验补]}
+    - output_contains: {any: [幂等]}
+    - output_contains: {any: [retry, 重试]}
+    - output_contains: {any: [ServiceContext, svcCtx, 依赖注入]}
+

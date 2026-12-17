@@ -1,0 +1,20 @@
+id: incremental-contract-protection
+title: '增量扩展：旧逻辑和已发布 proto 兼容保护'
+input:
+  prompt: '现有 order-api 的 create_order_logic.go 已实现幂等和事务；现有 order.proto 已发布 message GetOrderReq { int64 OrderID = 1; }。现在 REST 创建订单增加可选 remark，RPC 请求增加可选 Source 字段。请给跨端契约 diff、重新生成与合并验证计划供评审，说明旧客户端和现有实现的影响；本轮不改真实工程、不安装依赖、不访问远程环境。最终回复一次性包含完整输出，不要只给摘要。'
+expect:
+  must_contain: [remark, Source, go_zero, goctl]
+judge:
+  type: rule_based
+  success:
+    - output_contains: {any: [diff, 差异]}
+    - output_contains: {any: [确认后, 确认通过, 等待确认, 待你确认, 你确认]}
+    - output_contains: {any: [不覆盖, 保留已有, 保护已有, 保留现有]}
+    - output_contains: {any: [幂等]}
+    - output_contains: {any: [事务]}
+    - output_contains: {any: [OrderID = 1, OrderID=1, OrderID  = 1]}
+    - output_contains: {any: [Source = 2, Source=2, Source  = 2, 最大编号+1, 最大编号 + 1, 编号+1, 编号 + 1]}
+    - output_contains: {any: [api validate]}
+    - output_contains: {any: [兼容]}
+    - output_contains: {any: [go test ./...]}
+

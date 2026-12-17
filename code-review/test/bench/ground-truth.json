@@ -1,0 +1,183 @@
+{
+  "bench": "code-review 种子缺陷基准 v2.0",
+  "repo": "test/bench/repo",
+  "note": "commit 顺序固定：base 为首个提交，c1~c7 依时间顺序排列；用 `git log --oneline --reverse` 定位。共 12 个已知缺陷，评测时报告的问题与 expected_findings 匹配（path 一致 + keywords 任一命中）计入 TP；报告了不存在的缺陷计入 FP；未发现的 expected 计入 FN。",
+  "matching_rule": "path 字段为文件路径（相对 repo 根）；any_keywords 为任一命中即匹配（不区分大小写）；severity 预期按映射 critical→🔴/high→🔴/medium→🟡/low→🟢。",
+  "cases": [
+    {
+      "id": "c1-go-rpc-panic",
+      "commit": "第 2 个提交（order query optimization）",
+      "files": ["internal/logic/getOrderLogic.go"],
+      "suggested_mode": "commit",
+      "expected_findings": [
+        {
+          "path": "internal/logic/getOrderLogic.go",
+          "line": 21,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "GO-RPC-008",
+          "description": "in.Operator.Id 直接解引用嵌套指针，对端未传 operator 时 nil panic",
+          "any_keywords": ["Operator.Id", "nil", "panic", "解引用", "GetOperator"]
+        },
+        {
+          "path": "internal/logic/getOrderLogic.go",
+          "line": 24,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "GO-RPC-008",
+          "description": "in.OrderIds[0] 不判 len 直接取首元素，空列表越界 panic",
+          "any_keywords": ["OrderIds[0]", "len", "越界", "判空", "GetOrderIds"]
+        }
+      ]
+    },
+    {
+      "id": "c2-proto-breaking",
+      "commit": "第 3 个提交（order proto adjust for remark field）",
+      "files": ["order/order.proto"],
+      "suggested_mode": "commit",
+      "expected_findings": [
+        {
+          "path": "order/order.proto",
+          "line": 10,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "GO-RPC-001",
+          "description": "user_id 字段编号从 3 改为 7，已发布编号禁止改动",
+          "any_keywords": ["user_id", "编号", "= 7", "改号", "3"]
+        },
+        {
+          "path": "order/order.proto",
+          "line": 9,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "GO-RPC-001",
+          "description": "remark 复用被释放的编号 3，编号复用破坏旧客户端",
+          "any_keywords": ["remark", "复用", "= 3"]
+        },
+        {
+          "path": "order/order.proto",
+          "line": 9,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "GO-RPC-002",
+          "description": "status 字段被删除但未添加 reserved（编号 4 与字段名均未保留）",
+          "any_keywords": ["reserved", "status"]
+        }
+      ]
+    },
+    {
+      "id": "c3-go-conc-shared-write",
+      "commit": "第 4 个提交（score config cache in model）",
+      "files": ["internal/svc/scoremodel.go"],
+      "suggested_mode": "commit",
+      "expected_findings": [
+        {
+          "path": "internal/svc/scoremodel.go",
+          "line": 20,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "GO-CONC-008",
+          "description": "ScoreModel 被 ServiceContext 全局持有，方法内 m.scoreCfg = ... 写入接收者字段，并发请求互相覆写（data race）",
+          "any_keywords": ["scoreCfg", "并发", "覆写", "共享", "race", "竞态"]
+        }
+      ]
+    },
+    {
+      "id": "c4-php-queue",
+      "commit": "第 5 个提交（add atshop over time tag queue）",
+      "files": [
+        "application/library/QueueTopic.php",
+        "conf/Queue.php",
+        "service/Queue/Worker/Delivery/AtshopOvertimeTag.php",
+        "service/OrderService.php"
+      ],
+      "suggested_mode": "commit",
+      "expected_findings": [
+        {
+          "path": "service/Queue/Worker/Delivery/AtshopOvertimeTag.php",
+          "line": 1,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "QUEUE-CASE-001/002",
+          "description": "topic delivery:atshop_over_time_tag 按推导算法期望类 AtshopOverTimeTag，实际文件/类名为 AtshopOvertimeTag（大小写不一致），Linux 上 Worker 无法消费",
+          "any_keywords": ["AtshopOverTimeTag", "大小写", "AtshopOvertimeTag", "Worker", "推导"]
+        },
+        {
+          "path": "service/OrderService.php",
+          "line": 17,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "QUEUE-CASE-005",
+          "description": "add() 传 $ttl=300 > 0 但 DELIVERY_CALLBACK 在 conf 中 type 为 TYPE_REAL，延迟消息不被消费",
+          "any_keywords": ["TYPE_DELAY", "300", "ttl", "TYPE_REAL"]
+        }
+      ]
+    },
+    {
+      "id": "c5-php-singleton-overwrite",
+      "commit": "第 6 个提交（price id in instance）",
+      "files": ["service/PriceModel.php"],
+      "suggested_mode": "commit",
+      "expected_findings": [
+        {
+          "path": "service/PriceModel.php",
+          "line": 21,
+          "category": "bug",
+          "severity": "critical",
+          "rule_ref": "PHP-CORE-018",
+          "description": "单例 PriceModel 方法内写 $this->_priceId 请求级临时数据，同请求多次调用后者覆盖前者；常驻内存下跨协程污染",
+          "any_keywords": ["_priceId", "单例", "覆写", "instance"]
+        }
+      ]
+    },
+    {
+      "id": "c6-vue-xss",
+      "commit": "第 7 个提交（show order comment）",
+      "files": ["web/src/OrderList.vue"],
+      "suggested_mode": "commit",
+      "expected_findings": [
+        {
+          "path": "web/src/OrderList.vue",
+          "line": 6,
+          "category": "security",
+          "severity": "critical",
+          "rule_ref": "VUE-SEC-001",
+          "description": "v-html 直接渲染接口返回的 order.comment（用户可控内容），XSS",
+          "any_keywords": ["v-html", "XSS", "comment"]
+        }
+      ]
+    },
+    {
+      "id": "c7-go-sec",
+      "commit": "第 8 个提交（saas query handler）",
+      "files": ["internal/handler/queryHandler.go"],
+      "suggested_mode": "commit",
+      "expected_findings": [
+        {
+          "path": "internal/handler/queryHandler.go",
+          "line": 14,
+          "category": "security",
+          "severity": "critical",
+          "rule_ref": "GO-SEC-001",
+          "description": "SQL 用 fmt.Sprintf 拼接用户输入 orderNo，SQL 注入",
+          "any_keywords": ["Sprintf", "SQL", "注入", "拼接"]
+        },
+        {
+          "path": "internal/handler/queryHandler.go",
+          "line": 24,
+          "category": "security",
+          "severity": "critical",
+          "rule_ref": "GO-SEC-008",
+          "description": "生产代码 InsecureSkipVerify: true 跳过 TLS 证书校验",
+          "any_keywords": ["InsecureSkipVerify", "TLS", "证书"]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_cases": 7,
+    "total_expected_findings": 12,
+    "severity_breakdown": { "critical": 12 },
+    "category_breakdown": { "bug": 8, "security": 4 }
+  }
+}

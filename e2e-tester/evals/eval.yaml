@@ -1,0 +1,70 @@
+# skill-up 评测配置 schema 版本，勿改
+schema_version: v1alpha1
+
+environment:
+  # 流程/方案陈述型用例（评测环境无真实本地 Web 服务与浏览器），无需沙箱
+  type: none
+
+skills:
+  # 被测 skill 本身
+  - source: local_path
+    path: .
+
+engine:
+  # 用 Claude Code 的命令行执行；换成别的 AI 命令行工具时，修改 evals/scripts/run-agent.sh 或设置环境变量 SKILLUP_CLAUDE_CMD
+  name: claude-code-nosid
+  custom:
+    transport: local
+    response_format: text
+    timeout_seconds: 900
+    local:
+      command: bash
+      args:
+        - evals/scripts/run-agent.sh
+        - ${input_file}
+
+cases:
+  files:
+    # A 线 happy path：配置 → 执行 → 对账 → 输出模板
+    - evals/cases/a-happy-request-id.yaml
+    # A 线 trace_id 跨服务：多目录逗号分隔 + 各目录命中统计
+    - evals/cases/a-trace-cross-service.yaml
+    - evals/cases/a-triage-fail.yaml
+    - evals/cases/a-knowledge-inject.yaml
+    - evals/cases/a-edge-selector.yaml
+    - evals/cases/b-scaffold.yaml
+    # B 线：DB 断言为可选脚手架资产
+    - evals/cases/b-write-db-assert.yaml
+    # B 线护栏：用例必须进被测工程，不允许放 skill 目录
+    - evals/cases/b-guard-location.yaml
+    # 边界：测试服排查属 NOT for，转交 api-tester-debug / api-log-query
+    - evals/cases/route-not-for.yaml
+
+    # ── 回归锁（Phase 2 优化保留后生成，防回退）──
+    # D5：铺完骨架必须点出三处配置面（含曾被遗漏的 BASE_URL）
+    - evals/cases/reg-d5-config-surfaces.yaml
+    # D3：模板不提供默认账号密码，缺变量必须失败（曾写死降级凭证）
+    - evals/cases/reg-d3-credential-guard.yaml
+    # D2：先跑通登录 setup 再写业务用例（顺序铁律）
+    - evals/cases/reg-d2-workflow-order.yaml
+
+    # ── C 线：验收编排、证据归因与发布门禁 ──
+    - evals/cases/c-doctor-and-write-guard.yaml
+    - evals/cases/c-impact-selection.yaml
+    - evals/cases/c-triage-evidence.yaml
+    - evals/cases/c-guard-no-weakening.yaml
+    - evals/cases/c-known-issue-release-gate.yaml
+    - evals/cases/c-captcha-zero-case.yaml
+    - evals/cases/c-ac-and-forge.yaml
+    - evals/cases/c-bootstrap-managed.yaml
+
+  defaults:
+    timeout_seconds: 600
+    max_turns: 6
+    retry_policy:
+      max_retries: 2
+      retry_on: [timeout, error]
+
+report:
+  formats: [json, html]
+

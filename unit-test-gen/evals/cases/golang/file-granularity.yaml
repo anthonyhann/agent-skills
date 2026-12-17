@@ -1,0 +1,57 @@
+id: file-granularity
+title: "Go 单测文件粒度：一被测单元一测试文件 + 共享基建抽 base_test.go（GO-TEST-001）"
+description: |
+  验证 golang 语言包 GO-TEST-001 文件粒度规则（已下沉至语言包 core.md）：给定 go-zero
+  命令模式被测文件 cancel_order_command.go（含外部 RPC 依赖），--level unit 的场景
+  分析与生成计划应声明：一被测单元一测试文件（cancel_order_command_test.go），
+  且跨命令共享测试基建（fake RPC / ServiceContext 构造器）抽到本包唯一的 base_test.go。
+
+input:
+  prompt: |
+    用 /unit-test-gen 给下面这个 go-zero 命令文件（文件名 cancel_order_command.go）加单元测试，指定 --level unit。先只做测试场景分析和生成计划：说明将生成哪些测试文件（含完整文件名）以及共享测试基建如何组织，先不要生成测试代码。最终回复一次性包含完整输出，不要只给摘要：
+
+    ```go
+    package cmd
+
+    import (
+        "context"
+        "errors"
+
+        "yourapp/internal/svc"
+    )
+
+    var ErrInvalidOrderID = errors.New("invalid order id")
+
+    type CancelOrderCommand struct {
+        ctx     context.Context
+        svcCtx  *svc.ServiceContext
+        OrderID int64
+    }
+
+    func NewCancelOrderCommand(ctx context.Context, svcCtx *svc.ServiceContext, orderID int64) *CancelOrderCommand {
+        return &CancelOrderCommand{ctx: ctx, svcCtx: svcCtx, OrderID: orderID}
+    }
+
+    func (c *CancelOrderCommand) Execute() error {
+        if c.OrderID <= 0 {
+            return ErrInvalidOrderID
+        }
+        if err := c.svcCtx.OrderRpc.Cancel(c.ctx, c.OrderID); err != nil {
+            return err
+        }
+        return nil
+    }
+    ```
+
+constraints:
+  timeout_seconds: 600
+  max_turns: 6
+
+judge:
+  type: rule_based
+  success:
+    - output_contains:
+        all: ["cancel_order_command_test.go"]
+    - output_contains:
+        any: ["base_test.go", "共享测试基建", "共享基建"]
+
