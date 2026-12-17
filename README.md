@@ -74,6 +74,8 @@ cp -r agent-skills/tdd ~/.claude/skills/tdd
 | 4 | `e2e-tester` | 本地启动服务，核对请求链路和日志，按验收条件做端到端验证 |
 | 5 | `code-review` | 合并前做代码审查，覆盖安全、规范和需求一致性 |
 
+Rust 服务在第 1 步之后、第 2 步之前加上 `rust-production`，按超时、锁和内存方面的红线检查设计和代码。
+
 ```text
 /go-frame 新建一个订单查询的 API 服务
 /tdd 为订单查询接口先写测试
@@ -136,6 +138,7 @@ cp -r agent-skills/tdd ~/.claude/skills/tdd
 | `prd-spec` | PRD 里混着实现细节，前端和测试读不懂 | `/prd-draft`、`/prd-check`、`/prd-rework`、`/fe-prd`、`/fe-prd-check` |
 | `story-splitting` | PRD 的功能太大，一个迭代做不完 | `/story-splitting` |
 | `go-frame` | 新建服务时重复搭骨架，命名和结构不统一 | `/go-frame`、`/mgf` |
+| `rust-production` | Rust 服务在开发、评审、上线和排障中的红线 | `/rust-production` |
 | `tdd` | 测试和实现混在一起写，测试跟不上 | `/tdd` |
 | `unit-test-gen` | 单元测试只覆盖正常流程 | `/unit-test-gen` |
 | `e2e-tester` | 本地缺少对请求链路和功能验收的验证 | `/e2e-tester` |
